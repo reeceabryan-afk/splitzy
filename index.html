@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><meta name="splitzy-bundle" content="1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fffaf0">
@@ -145,6 +145,45 @@ textarea{background:white;font:inherit;font-size:16px;width:100%;height:190px;pa
 }
 .reveal #art>ellipse{opacity:0}
 .confetti{position:absolute;top:50%;left:50%;width:10px;height:16px;pointer-events:none;border:1.5px solid var(--ink);border-radius:3px}
+#ranks svg,#enterBoard svg{fill:#ffcf3c;stroke-width:1.9}
+#enterBoard{margin:14px auto 0;width:100%;background:#fffaf0}
+#enterBoard:hover{background:white}
+dialog:has(#standings){padding:26px 18px 18px;max-height:90svh}
+dialog:has(#standings) h2{font-size:30px}
+.today,#rankStatus,#myRank{font-size:15px;margin:6px 0}
+#myRank:not(:empty),#rankStatus:not(:empty){padding:10px 3px}
+.placed{background:#ffe598;border-radius:12px}
+#submitScore{background:#ffedaf;padding:13px 10px;border-radius:16px;margin-top:15px}
+#submitScore label{font-weight:1000;display:block;margin-bottom:7px}
+#submitScore>div,.rankActions{display:flex;align-items:center;justify-content:center;gap:7px}
+#submitScore input{border:2px solid var(--ink);border-radius:12px;padding:8px 10px;min-width:0;width:100%;height:44px;color:inherit;font:inherit;font-size:16px}
+#submitScore button{margin:0;flex:none;padding:0 12px;font-size:16px;height:43px;border-radius:12px}
+#submitScore small{display:block;margin-top:11px;font-size:13px}
+button:disabled{opacity:.6;cursor:wait}
+#rankList{max-height:38svh;overflow-y:auto;overscroll-behavior:contain}
+.rankEntry{display:grid;grid-template-columns:48px 1fr auto;text-align:left;align-items:center;gap:6px;padding:11px 9px;border-top:1px dashed #dfcda9;font-size:16px}
+.rankEntry span{overflow-wrap:anywhere}
+.rankEntry b:last-child{text-align:right}
+.rankEntry.mine{background:#ffedaf;border-radius:10px}
+.rankActions button{padding:12px 8px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:360px){
+  nav button{width:39px}
+  dialog:has(#standings) h2{font-size:25px}
+  #submitScore>div{flex-wrap:wrap}
+}
+
+#difficulty{color:#a9391a;padding-left:6px;border-left:1px solid #cbad7f}
+#enterBoard{margin:0 auto 12px}
+body:has(#summary:not([hidden])) h1{display:none}
+body:has(#summary:not([hidden])) .daily{margin-bottom:18px}
+@media(max-height:760px){
+  #summary{padding:13px}
+  #summary .big{font-size:42px}
+  #summary h2{font-size:27px}
+  .resultRow{padding:3px 0}
+  .results{margin:12px auto}
+  #countdown{margin-top:12px}
+}
 </style>
 <!--
 Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito) Nunito-Italic[wght].ttf: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
@@ -433,6 +472,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><defs>
+<symbol id="trophy" viewBox="0 0 24 24"><path d="M6 4H2Q2 12 7 12M18 4H22Q22 12 17 12M12 15V20M7 21H17M6 3H18C18 11 16 15 12 15S6 11 6 3Z"/></symbol>
 <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9 9a3 3 0 1 1 4.6 2.6Q12 12.4 12 14"/><circle cx="12" cy="17" r=".4" fill="currentColor"/></symbol>
 <symbol id="stats" viewBox="0 0 24 24"><rect x="2.5" y="10" width="6.3" height="10.5" rx="1.4"/><rect x="8.8" y="3.5" width="6.4" height="17" rx="1.4"/><rect x="15.2" y="7" width="6.3" height="13.5" rx="1.4"/></symbol>
 <symbol id="on" viewBox="0 0 24 24"><path d="M3 9H6L12 4V20L6 15H3Z M16 8Q19 12 16 16 M19 4.5Q25 12 19 19.5"/></symbol>
@@ -448,6 +488,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="brand" aria-label="Splitzy">Splitzy<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 21Q0 3 8 3T11 21M16 23Q24 -1 32 7Q37 13 16 23M20 29Q38 20 38 29T20 29"/></svg></div>
     <nav aria-label="Game options">
       <button id="how" aria-label="How to play" title="How to play"><svg><use href="#help"/></svg></button>
+      <button id="ranks" aria-label="Daily leaderboard" title="Daily leaderboard"><svg><use href="#trophy"/></svg></button>
       <button id="history" aria-label="Statistics" title="Statistics"><svg><use href="#stats"/></svg></button>
       <button id="sound" aria-label="Mute sound" title="Mute sound"><svg><use href="#on"/></svg></button>
     </nav>
@@ -459,7 +500,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <section id="game" aria-label="Daily slicing game">
     <div id="board" tabindex="0" role="application" aria-describedby="keys">
       <div class="hud">
-        <div class="round">Round <span id="round"></span><span class="of">/5</span></div>
+        <div class="round">Round <span id="round"></span><span class="of">/5</span><span id="difficulty" hidden></span></div>
         <div class="score"><svg><use href="#star"/></svg><span id="points">0</span> pts</div>
       </div>
       <div class="stage">
@@ -716,6 +757,91 @@ const splitArt = (() => {
         dots([[145,58,3],[166,73,3],[140,82,3],[185,55,3],[152,180,3],[173,192,3],[137,193,3],[45,119,3],[57,141,3],[273,93,3],[264,121,3]],'#398656')+face(159,126,29,'wink')
     }
   })
+  Object.assign(objects,{
+    guitar:{
+      name:'Guitar',emoji:'🎸',color:'#ff795b',
+      shape:'M158 116 L235 39 L231 30 Q229 24 239 21 L279 11 Q288 9 293 18 L305 44 Q310 55 293 58 L266 68 L182 145 Q225 206 170 212 C145 215 173 264 131 285 C61 320 -7 234 27 185 C47 155 74 175 83 148 Q92 94 158 116Z',
+      detail:path('M14 196 Q56 310 135 247 Q146 198 184 196 L214 151 L195 269 L64 333 L7 287Z','#e34c56')+
+        path('M133 149 L236 38 L268 67 L161 173Z','#a9613e',5)+
+        path('M232 37 L267 67 L320 57 L299 -1 L224 19Z','#ffcc47',4)+
+        path('M140 154 L247 47 M149 163 L257 55','none',2.5).replace(ink,'#fff7dd')+
+        rim(139,170,32,'#ffd65d')+rim(139,170,22,'#794142')+
+        dots([[260,31,5],[283,27,5],[280,47,5]],ink)+face(87,221,26,'open','#ffb474')
+    },
+    wrench:{
+      name:'Wrench',emoji:'🔧',color:'#9bc5e9',
+      shape:'M149 118 C134 55 191 3 248 22 Q261 26 249 37 L212 76 L219 103 L247 111 L285 75 Q297 63 299 80 C308 140 263 189 199 171 L80 293 C39 333 -14 272 26 236Z',
+      detail:path('M24 288 L194 146 Q273 163 299 79 L319 176 L219 183 L64 332Z','#6f90c8')+
+        path('M127 140 L175 196 L80 303 H26 L7 240Z','#ff9550',5)+
+        path('M31 289 L163 166 L194 187 L64 327Z','#ee663e')+
+        rim(58,261,15,'#ffdd96',4)+oval(168,83,20,7,'#e5ffff',-59)+
+        `<g transform="rotate(43 201 130)">${face(201,130,24)}</g>`
+    },
+    bolt:{
+      name:'Lightning bolt',emoji:'⚡',color:'#ffce30',
+      shape:'M137 26 Q143 16 154 16 H255 Q272 16 262 31 L192 129 H270 Q288 129 272 147 L78 303 Q62 312 68 293 L131 183 H42 Q24 183 37 166Z',
+      detail:path('M40 166 H159 L72 311 L26 279Z M220 135 H277 L76 307Z M174 127 L245 16 L278 4 L209 150Z','#ff932d')+
+        path('M97 111 L149 34 H214 L146 55Z','#ffeb76')+
+        oval(145,55,21,7,'#fff4c3',-52)+face(134,131,29,'wink')
+    },
+    boot:{
+      name:'Boot',emoji:'🥾',color:'#f3a44b',
+      shape:'M37 64 Q21 30 57 28 H146 Q172 31 159 65 L175 158 Q193 184 245 185 Q297 185 301 250 Q307 283 280 283 H153 L128 264 L119 283 H38 Q15 284 17 256 L25 221Z',
+      detail:path('M21 69 H169 L178 22 H20Z','#70413b',5)+
+        path('M36 75 L61 76 L52 171 Q47 231 186 245 L20 262Z','#d87b3c')+
+        path('M219 181 Q227 247 300 247 L313 171Z','#ffcf72',4)+
+        path('M7 228 Q118 245 315 241 V310 H4Z','#98604a',5)+
+        path('M46 269 V290 M77 269 V290 M174 269 V290 M206 269 V290 M238 269 V290 M270 269 V290 M136 97 L168 89 M143 125 L170 119 M151 154 L184 146','none',6)+face(95,151,25,'open')
+    },
+    cane:{
+      name:'Candy cane',emoji:'🍬',color:'#fffbeb',
+      shape:'M44 268 L124 72 C162 -19 307 9 282 117 Q271 167 233 150 Q214 141 222 108 C231 68 189 66 178 99 L100 289 Q91 313 61 301 Q34 289 44 268Z',
+      detail:path('M32 237 L108 286 M55 181 L138 236 M80 127 L162 181 M107 70 L181 125 M139 19 L205 91 M224 78 L266 24 M213 99 L291 130','none',28).replace(ink,'#fa5362')+
+        path('M85 310 L172 92 Q190 57 210 74 L179 108 L98 313Z','#94294035')+
+        `<g transform="rotate(22 122 166)">${face(122,166,18,'smile','#ffc49e')}</g>`
+    },
+    dino:{
+      name:'Dinosaur',emoji:'🦕',color:'#74d79d',
+      shape:'M15 203 Q14 184 33 199 C90 237 70 136 156 164 L170 142 L181 157 Q196 141 191 103 L173 92 L189 83 C175 16 280 5 297 61 Q315 104 254 105 C231 160 283 199 236 238 L243 271 Q245 291 211 287 Q199 286 193 258 H135 L127 280 Q123 294 89 286 Q79 282 90 255 Q22 245 15 203Z',
+      detail:path('M129 141 L159 176 L182 157 L180 128Z M191 117 L204 98 L188 74 L161 88Z','#56aac1',4)+
+        path('M97 234 Q226 259 215 141 Q219 93 255 82 L310 77 L262 170 Q267 263 165 267Z','#c3f18d')+
+        dots([[114,194,10],[144,186,6],[136,208,5],[165,202,9],[52,222,6]],'#37ab82')+
+        face(244,64,25,'smile','#ffb481')
+    },
+    hammer:{
+      name:'Hammer',emoji:'🔨',color:'#82c1d4',
+      shape:'M40 81 L71 36 Q78 25 90 32 L122 56 L116 71 L133 79 L149 65 L235 125 Q299 166 289 242 Q244 187 192 187 L161 169 L93 290 Q82 309 58 295 L35 280 Q22 269 37 249 L121 139 L103 127 L107 112 L90 100 L76 111 L40 91Z',
+      detail:path('M120 136 L162 167 L116 271 L0 292Z','#fab04d',5)+
+        path('M72 198 L130 232 L86 319 L12 272Z','#ff6951',5)+
+        path('M34 73 L82 101 L118 61 L88 15Z','#d6f6fa',4)+
+        path('M114 117 L220 159 L280 195 L304 251 L201 193 L99 160Z','#5693bd')+
+        `<g transform="rotate(34 170 123)">${face(170,123,26,'smile','#ffaba2')}</g>`
+    },
+    octopus:{
+      name:'Octopus',emoji:'🐙',color:'#ba90ff',
+      shape:'M77 152 C40 20 217 -22 238 99 Q244 141 219 163 C262 221 277 111 299 149 C323 194 263 244 219 213 C219 265 287 233 275 270 C267 297 192 300 174 223 C148 224 193 285 126 300 Q73 303 90 276 Q133 264 121 226 Q96 286 44 249 Q22 227 43 217 Q65 218 78 209 Q-4 212 15 140 Q27 122 42 157 Q73 178 77 152Z',
+      detail:path('M71 116 Q102 199 189 156 Q232 131 218 57 L265 86 L223 172 Q245 228 312 154 L303 215 L234 234 L262 295 L170 210 Q172 268 122 299 L82 311 L132 210 Q77 278 36 239 L93 199 Q24 212 11 164 L86 174Z','#996ee1')+
+        dots([[219,255,6],[236,263,6],[253,265,5],[255,205,6],[274,193,5],[150,263,6],[139,278,5],[78,238,6],[56,239,5]],'#f0c4ff')+
+        shine(116,63,-29)+face(155,110,36,'open','#fc98bc')
+    },
+    hat:{
+      name:'Wizard hat',emoji:'🪄',color:'#9d80ec',
+      shape:'M58 204 Q79 101 165 43 Q227 1 297 70 Q307 88 292 85 Q211 65 208 129 L236 204 C342 197 313 275 181 283 C84 290 -62 240 58 204Z',
+      detail:path('M60 202 Q148 270 237 201 L221 164 Q162 211 69 167Z','#6144a4',5)+
+        path('M31 210 Q140 300 294 211 L322 274 L164 312 L-13 261Z','#7454cc')+
+        path('M143 195 L177 197 L173 231 L139 227Z M113 76 L123 91 L142 89 L131 106 L136 123 L117 116 L103 125 L103 109 L86 101 L106 96Z','#ffd858',4)+
+        dots([[190,58,5],[207,48,3],[226,63,4]],'#ffe87c')+face(157,139,28,'wink','#fbadbd')
+    },
+    sax:{
+      name:'Saxophone',emoji:'🎷',color:'#ffcb40',
+      shape:'M106 31 Q183 -6 208 60 L258 214 C282 313 101 329 79 244 L57 193 L29 192 Q14 191 18 176 L137 129 Q150 129 145 146 L131 166 L146 215 Q155 237 183 222 Q194 215 187 195 L154 74 Q146 54 112 71 L81 81 Q60 81 65 59Z',
+      detail:path('M126 37 L139 63 L71 98 L47 53Z','#4c4a75',5)+
+        path('M39 189 Q57 175 145 140 L131 167 L57 195Z','#ed912f',4)+
+        path('M72 224 Q156 333 238 231 L188 43 L224 40 L277 264 L141 330Z','#f29f38')+
+        [0,1,2].map(i=>rim(188+i*9,84+i*30,9,'#fff4c1',3.5)).join('')+
+        face(152,253,30,'smile','#ff9360')
+    }
+  })
   function render(key,id,pose='') {
     const f = objects[key]
     return `<g transform="${pose}" stroke-linejoin="round" stroke-linecap="round">
@@ -811,7 +937,8 @@ $('history').onclick=()=>{
     <p>${all.length?'Average score of <b>'+format(all.reduce((a,b)=>a+b,0)/all.length)+'</b> out of 500.':'Finish a daily game to start your streak.'}</p>
     <p>Daily scores on this device. A new challenge arrives at midnight UTC.</p>`)
 }
-function lineup(seed){
+function lineup(seed,isPractice=false){
+  const harder=isPractice || seed>357
   function rand(){
     seed=(Math.imul(seed,1664525)+1013904223)>>>0
     return seed/4294967296
@@ -832,9 +959,16 @@ function lineup(seed){
   const keys=[]
   while(chosen.length)keys.push(pick(chosen))
   if(keys[0]===chosenFruit) [keys[0],keys[3]]=[keys[3],keys[0]]
+  if(harder){
+    // Preserve three familiar rounds, then two different irregular silhouettes.
+    const tricky=['hat','boot','bolt','cane','hammer']
+    const expert=['guitar','sax','dino','octopus','wrench']
+    keys.splice(3,2,pick(tricky),pick(expert))
+  }
   return keys.map((key,i)=>{
     const angle=(rand()-.5)*[26,50,70,100,150][i]
-    const sx=.93+rand()*.12, sy=.94+rand()*.09
+    const fit=harder && i>=3 ? ({guitar:.82,wrench:.82,hammer:.89,boot:.9,cane:.9,sax:.94,bolt:.92}[key]??.97) : 1
+    const sx=(.93+rand()*.12)*fit, sy=(.94+rand()*.09)*fit
     const flip=i>0 && rand()<.5?-1:1
     return {key,pose:`translate(${150+rand()*20} ${155+rand()*10}) rotate(${angle}) scale(${sx*flip} ${sy}) translate(-160 -160)`}
   })
@@ -876,7 +1010,7 @@ function begin(data){
   cancel()
   play=data
   practice=play!==daily
-  items=lineup(data.day)
+  items=lineup(data.day,practice)
   round=data.cuts.length
   $('edition').textContent=practice?'Practice':'Daily #'+data.day
   $('return').hidden=!practice
@@ -887,6 +1021,9 @@ function begin(data){
 $('return').onclick=loadDaily
 function hud(){
   $('round').textContent=round+1
+  const difficulty=(practice||play.day>357)&&round>=3 ? (round===4?'Expert':'Hard'):''
+  $('difficulty').textContent=difficulty
+  $('difficulty').hidden=!difficulty
   $('points').textContent=total(play.cuts)
   $('progress').innerHTML=items.map(({key},i)=>{
     const state=i<play.cuts.length?'done':i===round?'current':'pending'
@@ -1039,10 +1176,12 @@ function finish(){
   $('summary').innerHTML=`<h2>${practice?'Practice complete':'Daily complete!'}</h2>
     <div class="big">${total(play.cuts)}<small> / 500</small></div>
     <div class="results">${play.cuts.map(({part,points},i)=>`<div class="resultRow">${mini(items[i].key,'r'+i)} ${percentage(part)} / ${percentage(1000-part)} <b>${points} pts</b></div>`).join('')}</div>
+    ${practice?'':'<button class="primary" id="enterBoard">'+icon('trophy')+' Daily leaderboard</button>'}
     <div class="shareRow"><button class="primary" id="shareBtn">${icon('share')} Share score</button><button class="primary secondary" id="practiceBtn">${practice?'Play again':'Practice'}</button></div>
     <div id="countdown"></div>`
   $('practiceBtn').onclick=()=>begin({day:Math.floor(Math.random()*2147483647),cuts:[]})
   $('shareBtn').onclick=share
+  if(!practice)$('enterBoard').onclick=()=>$('ranks').click()
   tick()
 }
 function tick(){
@@ -1075,6 +1214,137 @@ async function share(){
 }
 loadDaily()
 setInterval(tick,1000)
+</script>
+<script>
+const scorePolicy='eyJhbGciOiJFUzI1NiIsImp3ayI6eyJjcnYiOiJQLTI1NiIsImt0eSI6IkVDIiwieCI6IndidzRabkJBRE5tWUdqMXZhVVN4QUw3eWlybGtLTFdWU3hlZ25IVHpVbmsiLCJ5IjoicU9QZ2xBS2I0SjdfMWlVMkxGWGFZcjBKb1kyalZ3VGROSXFuTF9MZk5NYyJ9fQ.eyJzdWIiOiJURS11NmxvQmhka3c4VTNIN3F6MFZWUzFZU2NYSkxzSkc3NWpHbFF0NGJJIiwiaXNzIjoiaHR0cHM6Ly9zZWxmLWlzc3VlZC5tZSIsImNvbXBhdCI6IjIwMjUtMDgtMDEiLCJkYiI6eyJuYW1lIjoic3BsaXR6eSIsInRlbmFudCI6InNjb3JlcyJ9LCJzY2hlbWEiOiJDUkVBVEUgVEFCTEUgc2NvcmVzIChcbiBkYXkgSU5URUdFUiBOT1QgTlVMTCxcbiBwbGF5ZXIgSU5URUdFUiBQUklNQVJZIEtFWSxcbiBuaWNrbmFtZSBURVhUIE5PVCBOVUxMLFxuIHVuaXRzIElOVEVHRVIgTk9UIE5VTExcbik7XG5JTlNFUlQgSU5UTyBfZmlsdGVycyAodGFibGVfbmFtZSxmaWx0ZXJfbmFtZSxwcmVkaWNhdGUpIFZBTFVFUyAoJ3Njb3JlcycsJ3RvZGF5JywnZGF5ID0gQ0FTVChqdWxpYW5kYXkoZGF0ZSgnJ25vdycnKSktanVsaWFuZGF5KCcnMjAyNi0wMS0wMScnKSBBUyBJTlRFR0VSKSsxJyk7XG5JTlNFUlQgSU5UTyBfcnVsZXMgKHRhYmxlX25hbWUscnVsZV9uYW1lLG9wZXJhdGlvbixwcmVkaWNhdGUpIFZBTFVFUyAoJ3Njb3JlcycsJ3RvZGF5JywnaW5zZXJ0JywnTkVXLmRheSA9IENBU1QoanVsaWFuZGF5KGRhdGUoJydub3cnJykpLWp1bGlhbmRheSgnJzIwMjYtMDEtMDEnJykgQVMgSU5URUdFUikrMSBBTkQgTkVXLnBsYXllciBCRVRXRUVOIDEgQU5EIDI4MTQ3NDk3NjcxMDY1NSBBTkQgbGVuZ3RoKHRyaW0oTkVXLm5pY2tuYW1lKSkgQkVUV0VFTiAxIEFORCAxOCBBTkQgbGVuZ3RoKENBU1QoTkVXLm5pY2tuYW1lIEFTIEJMT0IpKTw9NzIgQU5EIENBU1QoTkVXLnVuaXRzIEFTIElOVEVHRVIpPU5FVy51bml0cyBBTkQgTkVXLnVuaXRzIEJFVFdFRU4gNSBBTkQgMjUwMCcpO1xuSU5TRVJUIElOVE8gX3J1bGVzICh0YWJsZV9uYW1lLHJ1bGVfbmFtZSxvcGVyYXRpb24scHJlZGljYXRlKSBWQUxVRVMgKCdzY29yZXMnLCdpbW11dGFibGUnLCd1cGRhdGUnLCdmYWxzZScpO1xuSU5TRVJUIElOVE8gX3J1bGVzICh0YWJsZV9uYW1lLHJ1bGVfbmFtZSxvcGVyYXRpb24scHJlZGljYXRlKSBWQUxVRVMgKCdzY29yZXMnLCdrZWVwJywnZGVsZXRlJywnZmFsc2UnKTsiLCJiZWZvcmUiOiJERUxFVEUgRlJPTSBzY29yZXMgV0hFUkUgZGF5IDwgQ0FTVChqdWxpYW5kYXkoZGF0ZSgnbm93JykpLWp1bGlhbmRheSgnMjAyNi0wMS0wMScpIEFTIElOVEVHRVIpKzE7In0.JfPYEGPQKAJg8Fwmcc3IZSPW_8xglAgJarg59x7rgMrIeqk_iNHgq5pVpRg0ABwHXwV3242wRC_-wlVPAx9MUQ'
+</script>
+<script>
+'use strict'
+// The policy is public. Only today's rows are readable, and visitors can
+// add a score but cannot edit or delete posted scores.
+async function scoresRequest(sql,parameters){
+  const controller=new AbortController()
+  const timeout=setTimeout(()=>controller.abort(),8000)
+  try {
+    const response=await fetch('https://db.lootsql.com',{
+      method:'POST',signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+scorePolicy},
+      body:JSON.stringify({jsonrpc:'2.0',method:'exec',params:{sql,parameters},id:1})
+    })
+    if(!response.ok) throw Error('Unavailable')
+    const {result}=await response.json()
+    if(!Array.isArray(result?.rows))throw Error('Unavailable')
+    return result.rows
+  } finally {clearTimeout(timeout)}
+}
+const nicknameOK=name=>/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ._’'-]{0,17}$/u.test(name)
+function playerForDay(day){
+  let saved=read('player',null)
+  if(saved?.day===day)return saved
+  const [a,b,c]=crypto.getRandomValues(new Uint16Array(3))
+  saved={day,id:a*4294967296+b*65536+c||1}
+  save('player',saved)
+  return saved
+}
+const rankQuery=`WITH ranked AS (
+  SELECT player,nickname,units,rank() OVER (ORDER BY units DESC) AS place,
+    row_number() OVER (ORDER BY units DESC,player) AS position,
+    count(*) OVER () AS players FROM scores WHERE day=?
+) SELECT * FROM ranked WHERE position BETWEEN ? AND ? OR player=? ORDER BY position`
+function openRanks(){
+  const day=dayNumber()
+  const eligible=daily.day===day && daily.cuts.length===5
+  const me=playerForDay(day)
+  const units=eligible?daily.cuts.reduce((sum,c)=>sum+Math.min(c.part,1000-c.part),0):0
+  modal('Leaderboard',`
+    <div id="standings">
+      <div class="today">Daily #${day} · Resets at midnight UTC</div>
+      <div id="myRank" aria-live="polite"></div>
+      <form id="submitScore" hidden>
+        <label for="nickname">Post your ${units/5} points</label>
+        <div><input id="nickname" required maxlength="18" aria-label="Public nickname" placeholder="Nickname" autocomplete="off" autocapitalize="words" spellcheck="false">
+        <button class="primary" id="post" type="submit">Post score</button></div>
+        <small>Your nickname and score will be public today.</small>
+      </form>
+      <div id="rankStatus" role="status"></div>
+      <div id="rankList"></div>
+      <div class="rankActions"><button id="prevPage" hidden>Previous</button><button id="refresh">Refresh</button><button id="nextPage" hidden>More</button></div>
+    </div>`)
+  const box=$('standings'), form=$('submitScore'), note=$('rankStatus'), list=$('rankList')
+  let first=1,busy=false
+  const size=15
+  $('nickname').value=read('nickname','')
+  if(!eligible)$('myRank').textContent='Finish today’s five rounds to post a score.'
+  function draw(rows){
+    const own=rows.find(row=>row.player===me.id)
+    const count=rows[0]?.players||0
+    if(own){
+      $('myRank').textContent='You’re #'+own.place+' of '+count+'  ·  '+own.units/5+' pts'
+      $('myRank').className='placed'
+      save('posted',day)
+    }
+    form.hidden=!eligible || !!own
+    note.textContent=count?'':'No scores yet. Be the first!'
+    list.replaceChildren()
+    for(const row of rows){
+      if(row.position<first || row.position>=first+size)continue
+      const item=document.createElement('div')
+      item.className='rankEntry'+(row.player===me.id?' mine':'')
+      const place=document.createElement('b'),name=document.createElement('span'),score=document.createElement('b')
+      place.textContent='#'+row.place
+      name.textContent=nicknameOK(row.nickname)?row.nickname:'Player'
+      name.dir='auto'
+      score.textContent=row.units/5+' pts'
+      item.append(place,name,score)
+      list.append(item)
+    }
+    $('prevPage').hidden=first===1
+    $('nextPage').hidden=count<first+size
+    list.scrollTop=0
+  }
+  async function refresh(postName){
+    if(busy)return
+    if(day!==dayNumber()){$('modal').close();openRanks();return}
+    busy=true
+    const action=$('post')
+    action.disabled=true
+    note.textContent=postName?'Posting score…':'Loading scores…'
+    try {
+      if(postName){
+        await scoresRequest(`INSERT INTO scores (day,player,nickname,units)
+          SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM scores WHERE player=?)`,
+          [day,me.id,postName,units,me.id])
+        save('nickname',postName)
+        first=1
+      }
+      const rows=await scoresRequest(rankQuery,[day,first,first+size-1,me.id])
+      if(!box.isConnected)return
+      if(postName && !rows.some(r=>r.player===me.id))throw Error('Not confirmed')
+      draw(rows)
+    } catch {
+      if(!box.isConnected)return
+      note.textContent=postName?'Couldn’t confirm your score. Refresh to check or try again.':'Scores are unavailable. You can still play. Try Refresh shortly.'
+      if(eligible && read('posted',null)!==day)form.hidden=false
+    } finally {busy=false;action.disabled=false}
+  }
+  form.onsubmit=e=>{
+    e.preventDefault()
+    const name=$('nickname').value.trim().normalize('NFC').replace(/ +/g,' ')
+    if(!nicknameOK(name)){
+      note.textContent='Start with a letter or number and use up to 18 characters.'
+      return
+    }
+    refresh(name)
+  }
+  $('prevPage').onclick=()=>{if(!busy){first=Math.max(1,first-size);refresh()}}
+  $('nextPage').onclick=()=>{if(!busy){first+=size;refresh()}}
+  $('refresh').onclick=()=>refresh()
+  refresh()
+}
+$('ranks').onclick=openRanks
+if(location.protocol==='https:' && 'serviceWorker' in navigator && document.querySelector('meta[name="splitzy-bundle"]')){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{})
+}
 </script>
 </body>
 </html>
