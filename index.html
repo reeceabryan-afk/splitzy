@@ -50,7 +50,7 @@ h1 svg{position:absolute;left:0;bottom:-6px;width:100%;height:10px;fill:currentC
 .reveal #decor{opacity:0}
 #feedback{position:absolute;bottom:16px;left:50%;white-space:nowrap;transform:translateX(-50%);padding:6px 17px;border-radius:40px;background:var(--cream);font-size:21px;border:2px solid}
 #feedback span{color:#aa441e}
-#instruction,#next{margin:clamp(20px,3.4vh,36px) auto 0;height:50px;gap:10px;font-weight:900;font-size:20px;letter-spacing:-.4px}
+#instruction,#next,#review{margin:clamp(20px,3.4vh,36px) auto 0;height:50px;gap:10px;font-weight:900;font-size:20px;letter-spacing:-.4px}
 #instruction svg{width:47px;height:34px;margin-right:2px}
 .primary{background:#ff793e;border:var(--stroke);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:0 28px;height:52px;font-weight:1000;gap:10px}
 .primary:hover{background:#ff8953}
@@ -95,7 +95,7 @@ textarea{background:white;font:inherit;font-size:16px;width:100%;height:190px;pa
   .nav{height:68px}
   main{margin-top:20px}
   h1{margin:4px 0 23px;font-size:48px}
-  #instruction,#next{margin-top:17px}
+  #instruction,#next,#review{margin-top:17px}
   #progress{margin-top:12px}
   :root{--board:clamp(292px,100svh - 360px,438px)}
 }
@@ -114,7 +114,7 @@ textarea{background:white;font:inherit;font-size:16px;width:100%;height:190px;pa
   .hud{inset:14px 14px auto;font-size:16px}
   .round{font-size:14px;padding:7px 10px}
   .score svg{width:22px;height:22px}
-  #instruction,#next{margin-top:19px;font-size:18px;gap:7px}
+  #instruction,#next,#review{margin-top:19px;font-size:18px;gap:7px}
   #instruction svg{width:40px}
   .token{width:42px;height:42px}
   .token svg{width:31px;height:31px}
@@ -130,7 +130,7 @@ textarea{background:white;font:inherit;font-size:16px;width:100%;height:190px;pa
   .nav{height:60px}
   h1{margin:3px 0 19px;font-size:39px}
   #board{height:clamp(265px,100svh - 320px,380px)}
-  #instruction,#next{margin-top:12px}
+  #instruction,#next,#review{margin-top:12px}
   #progress{margin-top:7px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -184,6 +184,17 @@ body:has(#summary:not([hidden])) .daily{margin-bottom:18px}
   .results{margin:12px auto}
   #countdown{margin-top:12px}
 }
+
+#review{display:flex;align-items:center;justify-content:center;gap:12px}
+#review button{height:48px;min-width:126px}
+#review svg{width:20px;height:20px}
+.switch{display:flex;gap:4px;background:#f0e7d7;border-radius:16px;padding:4px;margin:14px auto 10px}
+.switch button{flex:1;font-size:17px;font-weight:1000;height:41px;border-radius:13px;border:2px solid transparent}
+.switch button[aria-pressed=true]{background:#ffcf5a;border-color:var(--ink);box-shadow:0 2px var(--ink)}
+.rankEntry small{display:block;color:#756451;font-size:13px}
+#submitScore small{font-weight:700;font-size:14px}
+#rankCaption{font-size:14px}
+@media(max-width:360px){#review button{min-width:116px}}
 </style>
 <!--
 Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito) Nunito-Italic[wght].ttf: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
@@ -488,7 +499,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="brand" aria-label="Splitzy">Splitzy<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 21Q0 3 8 3T11 21M16 23Q24 -1 32 7Q37 13 16 23M20 29Q38 20 38 29T20 29"/></svg></div>
     <nav aria-label="Game options">
       <button id="how" aria-label="How to play" title="How to play"><svg><use href="#help"/></svg></button>
-      <button id="ranks" aria-label="Daily leaderboard" title="Daily leaderboard"><svg><use href="#trophy"/></svg></button>
+      <button id="ranks" aria-label="Leaderboards" title="Leaderboards"><svg><use href="#trophy"/></svg></button>
       <button id="history" aria-label="Statistics" title="Statistics"><svg><use href="#stats"/></svg></button>
       <button id="sound" aria-label="Mute sound" title="Mute sound"><svg><use href="#on"/></svg></button>
     </nav>
@@ -521,14 +532,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div id="instruction">
       <svg viewBox="0 0 53 36" aria-hidden="true"><g stroke="#251c17" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" fill="none"><path d="M2 27L35 4" stroke-dasharray="5 6"/><path fill="#fff" d="M34 32L22 25Q18 20 24 20L29 22L21 12C18 7 23 5 26 8L33 15Q33 10 38 13Q39 9 43 12Q47 10 50 17Q53 22 48 29L43 33Q39 36 34 32Z"/><path d="M38 13l1 2M43 12l1 2"/></g></svg>
-      <span>Drag a line to split the item</span>
+      <span>Draw through the item</span>
+    </div>
+    <div id="review" hidden>
+      <button class="primary secondary" id="redraw"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10A9 9 0 1 1 6 19 M3 4V10H9"/></svg>Redraw</button>
+      <button class="primary" id="confirm"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 13l5 5L21 6"/></svg>Split</button>
     </div>
     <button class="primary" id="next" hidden><span></span><svg><use href="#arrow"/></svg></button>
     <ol id="progress" aria-label="Rounds"></ol>
   </section>
   <section id="summary" hidden></section>
+  <button class="plain" id="freshDay" hidden>Play the new daily</button>
   <button id="return" hidden></button>
-  <span class="sr" id="keys">Drag a straight line and release, or use the arrow keys to move and rotate a cut, then press Enter. Escape cancels.</span>
+  <span class="sr" id="keys">Start and finish outside the shape. Draw to preview and press Split to confirm. With the keyboard, move with arrows, start with Space, press Enter to preview and Enter again to confirm. Escape clears.</span>
   <span class="sr" id="live" role="status"></span>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle">
@@ -559,7 +575,7 @@ const splitArt = (() => {
   const objects = {
     orange: {
       name:'Orange', emoji:'🍊', color:'#ff9925',
-      shape:'M147 60 Q142 44 129 35 Q125 30 131 25 L138 20 Q142 17 146 21 Q160 36 163 52 C177 18 220 9 253 23 C244 51 214 73 181 63 C251 66 294 117 292 182 C290 255 236 300 159 300 C81 300 26 255 27 182 C28 114 80 64 147 60Z',
+      shape:'M147 60 Q142 44 129 35 Q125 30 131 25 L138 20 Q142 17 146 21 Q160 36 163 52 C177 18 220 9 253 23 C246 45 225 63 201 65 C259 76 294 122 292 182 C290 255 236 300 159 300 C81 300 26 255 27 182 C28 114 80 64 147 60Z',
       detail: path('M46 111 C-2 225 109 308 216 260 Q279 231 283 136 L315 254 L192 329 L65 303 L-5 189Z','#f87421')+
         path('M40 171 C49 84 144 42 230 80 C140 35 34 75 40 171','#ffca47')+
         path('M148 67 Q144 46 128 34 L142 16 Q161 34 164 66','#ad6836',5)+
@@ -594,7 +610,7 @@ const splitArt = (() => {
     },
     apple: {
       name:'Apple', emoji:'🍎', color:'#ff5145',
-      shape:'M146 75 Q138 62 121 45 Q116 39 128 30 Q134 27 137 31 Q152 46 158 67 Q167 14 239 15 Q230 63 184 69 C249 48 300 97 285 173 C267 267 222 320 173 293 Q159 285 144 293 C87 321 46 244 33 171 C20 98 70 44 146 75Z',
+      shape:'M146 75 Q138 62 121 45 Q116 39 128 30 Q134 27 137 31 Q152 46 158 67 Q167 14 239 15 Q232 54 201 65 C257 56 298 103 285 173 C267 267 222 320 173 293 Q159 285 144 293 C87 321 46 244 33 171 C20 98 70 44 146 75Z',
       detail:path('M39 188 C75 254 118 264 156 254 Q232 279 278 115 L312 204 L202 343 L69 302Z','#da3137')+
         path('M149 87 Q134 55 116 40 L133 25 Q156 45 165 84','#a15c31',4.5)+
         leaf('M158 72 Q162 16 239 15 Q227 73 158 72Z','M158 72 L205 39')+
@@ -842,6 +858,134 @@ const splitArt = (() => {
         face(152,253,30,'smile','#ff9360')
     }
   })
+  Object.assign(objects,{
+    sushi:{
+      name:'Sushi',color:'#ff8f70',
+      shape:'M38 149 Q12 147 29 112 C55 54 111 52 191 61 Q284 67 298 139 Q303 159 284 158 L282 204 Q279 252 209 255 H103 Q25 254 38 149Z',
+      detail:path('M28 147 Q145 125 295 153 V263 H29Z','#fff4db',5)+
+        path('M32 206 Q130 262 288 207 V273 H20Z','#e6cfa8')+
+        [83,145,216,280].map(x=>path(`M${x} 53 q-37 36 -40 82`,'none',12).replace(ink,'#ffcc98')).join('')+
+        path('M131 45 Q109 106 117 261 H193 Q188 116 206 44Z','#48645b',5)+
+        dots([[70,171,4],[88,163,3],[256,188,4],[244,174,4]],'#e3c590')+
+        oval(140,191,6,9,'#fff')+oval(168,191,6,9,'#fff')+path('M147 202 Q154 214 162 202','none',4).replace(ink,'#fff')
+    },
+    toast:{
+      name:'Toast',color:'#cf7933',
+      shape:'M54 141 C-6 112 22 31 102 34 Q158 13 224 38 C294 41 315 108 266 141 L269 258 Q268 288 238 288 H81 Q50 289 50 256Z',
+      detail:path('M77 130 Q24 83 96 59 Q156 31 228 64 Q284 88 241 130 V259 H77Z','#ffe2a6',4)+
+        path('M107 102 Q102 89 118 84 L179 70 Q200 68 204 87 L208 109 Q210 120 197 125 L129 140 Q111 143 110 128Z','#ffd947',4)+
+        path('M124 102 L172 89','none',8).replace(ink,'#fffadd')+
+        dots([[105,221,5],[128,231,3],[211,214,6],[220,232,4]],'#e3aa62')+face(159,178,36,'open')
+    },
+    panda:{
+      name:'Panda',color:'#fffef5',
+      shape:'M52 119 C-4 45 96 -2 122 59 Q163 49 201 59 C246 -3 327 60 267 120 C346 337 -33 327 52 119Z',
+      detail:path('M31 200 Q156 310 293 200 L237 300 H60Z','#e3dde3')+
+        path('M40 121 Q70 68 125 57 L94 7 H6Z M195 52 Q261 76 277 131 L320 60 L251 7Z',ink)+
+        oval(102,159,30,41,'#40383b',27)+oval(217,159,30,41,'#40383b',-27)+
+        oval(114,147,7,9,'white')+oval(205,147,7,9,'white')+
+        oval(86,211,17,9,'#ffb5b1')+oval(232,211,17,9,'#ffb5b1')+
+        path('M147 172 Q160 163 173 172 Q160 193 147 172Z',ink)+path('M139 188 Q149 199 160 184 Q168 199 181 188','none',5)
+    },
+    cat:{
+      name:'Cat',color:'#ffa950',
+      shape:'M41 138 L37 47 Q38 16 65 36 L123 78 Q161 69 194 78 L259 33 Q280 19 280 49 L276 138 C349 331 -31 337 41 138Z',
+      detail:path('M60 115 L58 57 L105 91Z M217 91 L258 57 L255 115Z','#ff8275',4)+
+        path('M112 65 L132 116 L143 71 L160 130 L176 71 L190 112 L207 62Z','#e67633')+
+        oval(158,238,91,55,'#fff1ca')+face(160,167,47,'wink')+
+        path('M66 186 L31 173 M68 203 L32 210 M249 186 L288 175 M249 203 L287 214','none',4)
+    },
+    radio:{
+      name:'Radio',color:'#57cabc',
+      shape:'M56 102 L203 25 Q218 19 220 32 Q222 39 211 42 L99 102 H220 V88 Q220 82 230 82 H263 Q272 82 272 90 V106 Q295 106 295 137 V248 Q295 281 263 281 H52 Q23 281 23 251 V131 Q23 102 56 102Z',
+      detail:path('M16 104 H309 V20 H9Z','#9cb4c8',5)+path('M16 244 Q149 279 307 239 V287 H18Z','#31a298')+
+        path('M46 128 H268 V157 H46Z','#ffefa6',4)+path('M68 128V138 M92 128V138 M116 128V138 M140 128V138 M164 128V138 M188 128V138 M212 128V138 M236 128V138','none',4)+
+        path('M203 128V155','none',6).replace(ink,'#ff6943')+rim(70,210,28,'#ffba57')+rim(250,210,28,'#ffba57')+
+        path('M70 210 L80 193 M250 210 L239 194','none',5)+face(159,206,27)
+    },
+    balloon:{
+      name:'Balloon',color:'#ff7682',
+      shape:'M132 251 C-27 173 17 13 155 13 C300 13 322 179 181 251 L193 279 Q196 292 178 291 H130 Q116 289 118 278Z',
+      detail:path('M53 155 Q174 300 262 72 L298 206 L154 286Z','#e94460')+
+        path('M105 254 H199 L192 265 H111Z','#f5b743',4)+shine(90,65,-44)+face(154,135,39,'open','#ffac83')
+    },
+    flask:{
+      name:'Flask',color:'#dcf4ff',
+      shape:'M120 63 C91 62 91 26 118 26 H204 C228 26 230 62 200 63 V118 L287 247 Q307 286 268 290 H52 Q10 286 33 245 L120 118Z',
+      detail:path('M42 169 Q97 137 162 166 Q227 196 269 157 L313 302 H6Z','#a58afa',5)+
+        path('M14 258 Q144 299 298 249 L302 299 H10Z','#7058cf')+path('M117 64 H213 M120 90 H145 M120 109 H137','none',5)+
+        dots([[122,249,8],[100,237,4],[212,260,6],[237,228,9],[175,121,10],[140,142,6]],'#ffeefb')+face(161,210,39,'open','#ffd0bf')
+    },
+    leaf:{
+      name:'Leaf',color:'#89d855',
+      shape:'M81 218 Q38 191 34 126 L66 139 Q37 92 78 50 L110 82 Q104 39 147 13 L166 71 L201 43 L207 92 L277 60 L262 136 L296 134 Q282 193 230 212 L243 234 Q177 273 107 238 L70 298 Q60 308 42 290Z',
+      detail:path('M67 267 L270 70 L329 213 L164 304Z','#55ba69')+
+        path('M51 299 L118 206 M120 202 L130 154 M121 203 L194 206 M212 120 L253 79 M215 120 L249 127','none',5)+face(160,131,34,'wink')
+    },
+    skate:{
+      name:'Roller skate',color:'#ea95da',
+      shape:'M36 46 Q37 26 55 28 H129 Q143 27 145 45 L159 125 L252 149 Q309 160 293 217 Q288 232 261 231 C304 294 193 321 197 233 H111 C138 307 21 307 46 231 Q21 228 28 199Z',
+      detail:path('M20 193 H309 V231 H20Z','#fff2d4',5)+rim(78,255,36,'#ff8243')+rim(231,255,36,'#ff8243')+
+        rim(78,255,14,'#ffdf60')+rim(231,255,14,'#ffdf60')+path('M28 59 H160 V18 H28Z','#a882ee',4)+
+        path('M123 82 L155 76 M129 109 L165 102 M144 134 L174 126 M197 185 Q220 134 254 145','none',5)+face(91,134,22)
+    },
+    mushroom:{
+      name:'Mushroom',color:'#ff6259',
+      shape:'M79 189 Q2 178 30 119 C96 -25 235 -2 297 148 Q312 206 196 203 Q183 309 105 285 Q56 268 90 192Z',
+      detail:path('M10 144 Q123 181 316 162 L323 226 H33Z','#c3394f')+
+        path('M74 186 Q119 163 219 200 L190 307 L39 300Z','#ffe8bb',5)+
+        oval(91,91,30,22,'#fff8d5',-34)+oval(193,81,27,25,'#fff8d5')+oval(260,133,17,14,'#fff8d5',30)+
+        oval(140,135,13,12,'#fff8d5')+face(133,224,29)
+    },
+    kite:{
+      name:'Kite',color:'#ffbe32',
+      shape:'M128 13 L270 85 L170 218 L192 234 L231 218 L226 241 L275 253 Q295 259 281 270 L221 256 L209 281 L183 245 L159 229 L30 97Z',
+      detail:path('M28 96 L270 84 L169 218Z','#fe7050')+path('M128 10 L147 91 L277 86Z M31 90 L147 91 L163 229Z','#5ed7ca',4)+
+        path('M148 92 L167 219 M187 235 L220 250','none',5)+face(150,96,34,'open')
+    },
+    whale:{
+      name:'Whale',color:'#5db7ed',
+      shape:'M202 156 C222 184 245 172 251 148 Q190 129 202 73 Q246 75 268 100 Q272 58 305 50 Q317 111 286 142 C282 307 26 299 15 190 C0 53 166 28 202 156Z',
+      detail:path('M4 201 Q110 245 254 201 L238 276 L22 286Z','#d8f4fe')+path('M119 200 Q148 254 163 198Z','#408ad4',4)+
+        dots([[183,182,6],[203,194,4],[168,160,4]],'#398ecd')+shine(54,111,-48)+face(87,164,31,'open')
+    },
+    anchor:{
+      name:'Anchor',color:'#659ed8',
+      shape:'M133 75 C93 -5 228 -9 189 75 V92 H255 V129 H186 V222 Q231 216 249 184 L228 174 L297 143 L298 219 L279 205 Q246 261 160 300 Q68 266 38 203 L17 218 L18 142 L93 176 L71 185 Q85 212 133 223 V129 H63 V92 H133Z',
+      detail:rim(161,43,16,'#c7eeff')+path('M23 192 Q122 311 292 191 L281 290 L149 313 L25 265Z','#4876b6')+
+        path('M67 99 H249 M146 139 V217','none',6).replace(ink,'#9addff')+face(159,112,30)
+    },
+    turtle:{
+      name:'Turtle',color:'#89d465',
+      shape:'M51 166 Q35 85 103 88 Q93 26 169 20 Q235 19 209 94 C267 24 316 103 263 148 Q282 171 259 211 Q324 277 261 281 L218 250 L200 302 L157 269 Q108 274 88 237 Q12 292 21 234 L49 196 Q1 179 12 137Z',
+      detail:path('M48 167 Q39 49 203 89 Q323 170 176 268 Q56 272 48 167Z','#2ab283',5)+
+        path('M111 137 L166 117 L212 168 L179 215 L113 204Z','#9ddd68',5)+
+        path('M111 137 L67 117 M166 117 L179 81 M212 168 L254 177 M179 215 L187 264 M113 204 L79 230','none',4)+face(161,58,24)
+    },
+    plane:{
+      name:'Airplane',color:'#f7faff',
+      shape:'M96 177 L185 90 L42 49 L70 19 L225 53 C291 -16 330 42 268 97 L293 248 L260 278 L224 132 L138 219 L145 278 L112 307 L87 246 L19 220 L49 187Z',
+      detail:path('M122 190 L298 37 L320 289 L113 327Z','#a4d3f7')+
+        path('M25 16 L115 0 L87 67 L28 56Z M245 227 L309 191 L290 294 L241 275Z M23 150 L176 303 L20 308Z','#fb685b',4)+
+        path('M218 54 L246 34 Q283 26 289 53 L272 86Z','#64bce3',4)+
+        `<g transform="rotate(44 186 130)">${face(186,130,20)}</g>`
+    },
+    crab:{
+      name:'Crab',color:'#ff7560',
+      shape:'M68 174 Q41 167 19 132 Q-6 76 50 36 L57 84 L91 48 Q112 115 64 134 L86 156 Q148 98 207 145 L235 124 Q176 100 220 32 L251 73 L277 31 Q322 106 260 136 L239 176 L273 159 L308 196 L281 199 L264 185 L250 202 L299 237 L268 246 L237 226 L256 274 L228 272 L204 249 Q153 280 115 254 L91 283 L55 266 L84 237 L28 251 L17 233 L62 206 L16 212 L22 187Z',
+      detail:path('M55 215 Q162 283 269 195 L257 292 H68Z','#e34d46')+
+        path('M76 171 L61 207 M241 172 L250 205 M32 117 L70 98 M242 103 L284 94','none',4)+
+        dots([[138,155,4],[165,147,4],[180,156,5]],'#ffb468')+face(154,195,42,'open','#ffb4a7')
+    },
+    teapot:{
+      name:'Teapot',color:'#8fd6dc',
+      shape:'M86 145 C87 98 119 91 132 87 L119 72 L168 58 Q151 14 192 17 Q230 26 203 57 L248 77 L226 91 Q247 101 249 129 C323 105 317 215 266 215 Q235 283 170 269 L154 287 H85 L97 251 Q56 224 52 164 L13 94 L63 97Z',
+      detail:path('M118 84 L224 96 L262 0 H107Z','#f79881',5)+
+        path('M247 127 Q264 153 259 224','none',5)+rim(279,167,12,'#5cb9be',3)+
+        path('M66 216 Q154 276 266 194 L247 282 L77 303Z','#50b8c6')+
+        path('M83 133 Q157 164 250 130','none',6).replace(ink,'#fff7d2')+face(157,185,40,'wink')
+    }
+  })
   function render(key,id,pose='') {
     const f = objects[key]
     return `<g transform="${pose}" stroke-linejoin="round" stroke-linecap="round">
@@ -855,12 +999,179 @@ const splitArt = (() => {
 })()
 </script>
 <script>
+// One puzzle for everyone. #357 began at 00:00 UTC on Dec 23 2026.
+// #358 starts the new schedule at 08:00 UTC on the same date.
+const DAY=86400000
+const firstReset=Date.UTC(2026,11,23,8)
+const dayNumber=(now=Date.now())=>358+Math.floor((now-firstReset)/DAY)
+const nextReset=(now=Date.now())=>firstReset+(dayNumber(now)-357)*DAY
+
+const lineup=(()=>{
+  // At launch the five #357 items are at the back of the opening decks.
+  const pools=[
+    ['sushi','icepop','cookie','cake','toast','melon','lemon','pear','pizza','berry'],
+    ['panda','cloud','fish','banana','ghost','cactus','cat','apple','duck','planet'],
+    ['mitten','camera','radio','moon','bulb','rocket','orange','balloon','flask','controller'],
+    ['hat','leaf','bolt','whale','hammer','boot','skate','mushroom','kite','cane'],
+    ['teapot','sax','dino','octopus','wrench','anchor','turtle','plane','crab','guitar']
+  ]
+  function random(seed){
+    return ()=>{
+      seed=(seed+0x6D2B79F5)|0
+      let t=Math.imul(seed^(seed>>>15),1|seed)
+      t^=t+Math.imul(t^(t>>>7),61|t)
+      return ((t^(t>>>14))>>>0)/4294967296
+    }
+  }
+  // Advance a card by at most three positions between ten-day decks.
+  // That guarantees at least seven days between appearances.
+  function reorder(pool,rand){
+    const result=[]
+    for(let i=0;i<pool.length;i++){
+      const available=pool.slice(0,i+4).filter(key=>!result.includes(key))
+      result.push(available[Math.floor(rand()*available.length)])
+    }
+    return result
+  }
+  const cycles=[]
+  function decks(cycle){
+    while(cycles.length<=cycle){
+      const rand=random(1882+cycles.length)
+      const prior=cycles.at(-1)??pools
+      const next=prior.map(pool=>reorder(pool,rand))
+      if(!cycles.length){
+        for(const deck of next)deck.sort((a,b)=>Number(['pizza','berry','planet','controller','duck'].includes(a))-Number(['pizza','berry','planet','controller','duck'].includes(b)))
+      }
+      cycles.push(next)
+    }
+    return cycles[cycle]
+  }
+  return function lineup(day,isPractice=false){
+    const rand=random(day)
+    const offset=Math.max(0,day-358)
+    const keys=isPractice?pools.map(pool=>pool[Math.floor(rand()*pool.length)]):
+      decks(Math.floor(offset/10)).map(pool=>pool[offset%10])
+    for(let i=2;i>0;i--){
+      const j=Math.floor(rand()*(i+1))
+      ;[keys[i],keys[j]]=[keys[j],keys[i]]
+    }
+    return keys.map((key,i)=>{
+      const angle=(rand()-.5)*[26,50,70,100,150][i]
+      const fit=({guitar:.82,wrench:.82,hammer:.89,boot:.90,cane:.90,sax:.94,bolt:.92,plane:.86,kite:.88,anchor:.9,skate:.9,leaf:.91}[key]??.97)
+      const sx=(.93+rand()*.12)*fit, sy=(.94+rand()*.09)*fit
+      const flip=i>0 && rand()<.5?-1:1
+      return {key,pose:`translate(${150+rand()*20} ${155+rand()*10}) rotate(${angle}) scale(${sx*flip} ${sy}) translate(-160 -160)`}
+    })
+  }
+})()
+</script>
+<script>
+// All coordinates use the same 320-unit SVG space, including on touch screens.
+const splitShape = (() => {
+  const cross=(a,b)=>a.x*b.y-a.y*b.x
+  const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y})
+  function intersection(a,b,c,d) {
+    if(Math.max(a.x,b.x)<Math.min(c.x,d.x)||Math.min(a.x,b.x)>Math.max(c.x,d.x)||
+       Math.max(a.y,b.y)<Math.min(c.y,d.y)||Math.min(a.y,b.y)>Math.max(c.y,d.y))return
+    const ab=sub(b,a),cd=sub(d,c),ac=sub(c,a)
+    const denominator=cross(ab,cd)
+    if(!denominator)return
+    const t=cross(ac,cd)/denominator, u=cross(ac,ab)/denominator
+    if(t>=0&&t<1&&u>=0&&u<1)return {x:a.x+t*ab.x,y:a.y+t*ab.y,t,u}
+  }
+  function inside(p,outline){
+    let hit=false
+    for(let i=0,j=outline.length-1;i<outline.length;j=i++){
+      const a=outline[j],b=outline[i]
+      if((a.y>p.y)!==(b.y>p.y) && p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)hit=!hit
+    }
+    return hit
+  }
+  function arc(points,a,b){
+    const out=[]
+    for(let i=Math.floor(a)+1;i<b;i++)out.push(points[i%points.length])
+    return out
+  }
+  // Each inside stroke segment has two ends on the perimeter. Follow
+  // alternating perimeter arcs and these segments to trace the pieces.
+  function pieces(hits,outline,side){
+    const links=new Map(),remaining=new Set(hits)
+    for(let i=side;i<hits.length;i+=2){
+      const a=hits[i],b=hits[(i+1)%hits.length]
+      const part=arc(outline,a.edge,b.edge+(i===hits.length-1?outline.length:0))
+      links.set(a,{end:b,part})
+      links.set(b,{end:a,part:part.slice().reverse()})
+    }
+    const loops=[]
+    while(remaining.size){
+      const first=remaining.values().next().value
+      let a=first
+      const loop=[]
+      do {
+        const {end:b,part}=links.get(a)
+        remaining.delete(a)
+        remaining.delete(b)
+        loop.push(a,...part,b,...b.segment)
+        a=b.partner
+      }while(a!==first)
+      loops.push(loop)
+    }
+    return loops
+  }
+  function measure(loops){
+    let area=0,x=0,y=0
+    for(const loop of loops){
+      let twice=0,mx=0,my=0
+      for(let i=0;i<loop.length;i++){
+        const a=loop[i],b=loop[(i+1)%loop.length],s=cross(a,b)
+        twice+=s;mx+=(a.x+b.x)*s;my+=(a.y+b.y)*s
+      }
+      area+=Math.abs(twice)/2
+      x+=mx*Math.sign(twice)/6
+      y+=my*Math.sign(twice)/6
+    }
+    return {loops,area,x:x/area,y:y/area}
+  }
+  return function split(outline,stroke){
+    if(stroke.length<2)return {error:'Draw through the whole item.'}
+    // A subpixel offset resolves exact vertex contacts consistently.
+    const line=stroke.map(p=>({x:p.x+.000001,y:p.y+.000002}))
+    if(inside(line[0],outline)||inside(line.at(-1),outline))return {error:'Start and finish outside the item.'}
+    const hits=[]
+    for(let i=0;i<line.length-1;i++){
+      const a=line[i],b=line[i+1]
+      for(let j=0;j<i-1;j++){
+        if(intersection(a,b,line[j],line[j+1]))return {error:'Draw again without crossing your line.'}
+      }
+      for(let j=0;j<outline.length;j++){
+        const h=intersection(a,b,outline[j],outline[(j+1)%outline.length])
+        if(h)hits.push({x:h.x,y:h.y,along:i+h.t,edge:j+h.u})
+      }
+    }
+    if(!hits.length||hits.length%2)return {error:'Draw all the way through the item.'}
+    hits.sort((a,b)=>a.along-b.along)
+    for(let i=0;i<hits.length;i+=2){
+      const a=hits[i],b=hits[i+1]
+      a.partner=b;b.partner=a
+      a.segment=arc(line,a.along,b.along)
+      b.segment=a.segment.slice().reverse()
+    }
+    hits.sort((a,b)=>a.edge-b.edge)
+    const halves=[0,1].map(side=>measure(pieces(hits,outline,side)))
+    const dx=halves[1].x-halves[0].x,dy=halves[1].y-halves[0].y
+    if((Math.abs(dx)>Math.abs(dy)?dx:dy)<0)halves.reverse()
+    const total=halves[0].area+halves[1].area
+    const part=Math.round(1000*halves[0].area/total)
+    if(!(part>0&&part<1000))return {error:'Too close to the edge. Draw again.'}
+    return {halves,part}
+  }
+})()
+</script>
+<script>
 'use strict'
 const $ = id => document.getElementById(id)
 const {render,objects} = splitArt
 const board = $('board')
-const DAY = 86400000
-const dayNumber = () => Math.floor((Date.now()-Date.UTC(2026,0,1))/DAY)+1
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`
 const mini = (name,id,cls='mini') => `<svg aria-hidden="true" class="${cls}" viewBox="0 0 320 320">${render(name,id)}</svg>`
@@ -921,9 +1232,9 @@ $('modal').onclick=e=>{const box=$('modal').getBoundingClientRect()
 $('how').onclick=()=>{
   modal('How to play',mini('cookie','example','example').replace('</svg>','<path d="M58 296L253 35" stroke="white" stroke-width="11" stroke-dasharray="18 13"/></svg>')+
     `<p>Split five objects as close to <b>50/50</b> as you can. Everything inside the outline counts!</p>
-     <p>Drag anywhere on the board to aim. Release to cut. You get <b>one cut per item</b>.</p>
+     <p>Start outside the item and draw through it. Curves count! Lift to preview, redraw as often as you like, then tap <b>Split</b> to score.</p>
      <p>Double the smaller percentage for your points. A 48/52 split earns 96 out of 100.</p>
-     <p>With the board focused, use ← → to rotate and ↑ ↓ to move. Enter cuts. Esc cancels.</p>
+     <p>On a keyboard, move with the arrows. Space starts your stroke. Enter previews, then Enter confirms. Esc clears.</p>
      <button class="primary" id="gotIt">Got it</button>`)
   $('gotIt').onclick=()=>$('modal').close()
 }
@@ -935,72 +1246,17 @@ $('history').onclick=()=>{
   const all=Object.values(scores).map(Number)
   modal('Statistics',`<div class="numbers"><div><b>${all.length}</b>Played</div><div><b>${streak}</b>Day streak</div><div><b>${Math.max(0,...all)}</b>Best</div></div>
     <p>${all.length?'Average score of <b>'+format(all.reduce((a,b)=>a+b,0)/all.length)+'</b> out of 500.':'Finish a daily game to start your streak.'}</p>
-    <p>Daily scores on this device. A new challenge arrives at midnight UTC.</p>`)
-}
-function lineup(seed,isPractice=false){
-  const harder=isPractice || seed>357
-  function rand(){
-    seed=(Math.imul(seed,1664525)+1013904223)>>>0
-    return seed/4294967296
-  }
-  // Draw one from each pool and vary their order. Mix sequential day
-  // numbers before drawing so consecutive days have different combinations.
-  for(let i=0;i<4;i++)rand()
-  const pick = a => a.splice(Math.floor(rand()*a.length),1)[0]
-  const pools=[
-    ['apple','lemon','berry','pear','melon','banana','orange'],
-    ['cookie','icepop','pizza','cake'],
-    ['controller','bulb','camera','mitten'],
-    ['moon','rocket','planet','cloud'],
-    ['duck','ghost','fish','cactus']
-  ]
-  const chosen=pools.map(pick)
-  const chosenFruit=chosen[0]
-  const keys=[]
-  while(chosen.length)keys.push(pick(chosen))
-  if(keys[0]===chosenFruit) [keys[0],keys[3]]=[keys[3],keys[0]]
-  if(harder){
-    // Preserve three familiar rounds, then two different irregular silhouettes.
-    const tricky=['hat','boot','bolt','cane','hammer']
-    const expert=['guitar','sax','dino','octopus','wrench']
-    keys.splice(3,2,pick(tricky),pick(expert))
-  }
-  return keys.map((key,i)=>{
-    const angle=(rand()-.5)*[26,50,70,100,150][i]
-    const fit=harder && i>=3 ? ({guitar:.82,wrench:.82,hammer:.89,boot:.9,cane:.9,sax:.94,bolt:.92}[key]??.97) : 1
-    const sx=(.93+rand()*.12)*fit, sy=(.94+rand()*.09)*fit
-    const flip=i>0 && rand()<.5?-1:1
-    return {key,pose:`translate(${150+rand()*20} ${155+rand()*10}) rotate(${angle}) scale(${sx*flip} ${sy}) translate(-160 -160)`}
-  })
-}
-// Clip a polygon against a line n·p = d. The shoelace sum cancels
-// opposite traversals of the cut when a concave item has several pieces.
-function clip(poly,{x,y,d},side=1){
-  const out=[]
-  let a=poly[poly.length-1], da=side*(a.x*x+a.y*y-d)
-  for(const b of poly){
-    const db=side*(b.x*x+b.y*y-d)
-    if((da<0)!==(db<0)){
-      const t=da/(da-db)
-      out.push({x:a.x+t*(b.x-a.x),y:a.y+t*(b.y-a.y)})
-    }
-    if(db>=0) out.push(b)
-    da=db
-    a=b
-  }
-  return out
-}
-function area(poly){
-  let sum=0,prev=poly[poly.length-1]
-  for(const p of poly){sum+=prev.x*p.y-p.x*prev.y;prev=p}
-  return Math.abs(sum/2)
+    <p>Daily scores on this device. The next challenge starts at ${new Date(nextReset()).toLocaleTimeString([], {hour:"numeric",minute:"2-digit",timeZoneName:"short"})}.</p>`)
 }
 function outline(){
   const path=$('shape-play'), matrix=path.parentNode.transform.baseVal.consolidate().matrix
   const length=path.getTotalLength()
-  return Array.from({length:1024},(_,i)=>path.getPointAtLength(i*length/1024).matrixTransform(matrix))
+  return Array.from({length:1024},(_,i)=>{
+    const {x,y}=path.getPointAtLength(i*length/1024).matrixTransform(matrix)
+    return {x,y}
+  })
 }
-let daily,play,practice,round,polygon,items,drag,keyAim,showingResults
+let daily,play,practice,round,polygon,items,drag,showingResults
 function loadDaily(){
   const day=dayNumber(), stored=read('daily',null)
   daily=stored?.day===day ? stored : {day,cuts:[]}
@@ -1015,6 +1271,7 @@ function begin(data){
   $('edition').textContent=practice?'Practice':'Daily #'+data.day
   $('return').hidden=!practice
   $('return').textContent='Back to daily results'
+  $('freshDay').hidden=true
   if(round===5) finish()
   else showItem()
 }
@@ -1042,7 +1299,7 @@ function showItem(){
   $('subject').removeAttribute('style')
   board.tabIndex=0
   const {key,pose}=items[round]
-  $('instruction').lastElementChild.textContent='Drag a line to split the '+objects[key].name.toLowerCase()
+  $('instruction').lastElementChild.textContent='Draw through the '+objects[key].name.toLowerCase()
   board.ariaLabel='Round '+(round+1)+', split the '+objects[key].name
   $('live').textContent=board.ariaLabel
   $('subject').innerHTML=render(key,'play',pose)
@@ -1050,14 +1307,37 @@ function showItem(){
   hud()
   if(!reduced.matches) $('subject').animate([{transform:'scale(.86)',opacity:.3},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:255})
 }
+let pending=null,keyboard=null
+const route=points=>'M'+points.map(p=>p.x.toFixed(3)+' '+p.y.toFixed(3)).join('L')
+function trace(points,cursor){
+  const d=points.length>1?route(points):''
+  $('aim').innerHTML=(d?`<path d="${d}" stroke="#251c17" stroke-width="7"/><path d="${d}" stroke="#fff" stroke-width="3.5" stroke-dasharray="10 8"/>`:'')+
+    (cursor?`<circle cx="${cursor.x}" cy="${cursor.y}" r="6" fill="white" stroke="#251c17" stroke-width="3"/>`:'')
+}
 function cancel(){
-  drag=keyAim=null
-  $('aim').innerHTML=''
+  drag=pending=keyboard=null
+  $('aim').replaceChildren()
+  $('review').hidden=true
+  $('instruction').hidden=!playable()
 }
-function drawLine({x,y,d}){
-  const p=`M${x*d-y*900} ${y*d+x*900}l${1800*y} ${-1800*x}`
-  $('aim').innerHTML=`<path d="${p}" stroke="#251c17" stroke-width="6.5"/><path d="${p}" stroke="white" stroke-width="3.5" stroke-dasharray="10 10"/>`
+function restore(){
+  drag=keyboard=null
+  if(pending)trace(pending.stroke)
+  else $('aim').replaceChildren()
 }
+function preview(stroke){
+  restore()
+  if(stroke.length<2){toast('Draw from outside to outside.');return}
+  const draft=splitShape(polygon,stroke)
+  if(draft.error){toast(draft.error);return}
+  pending={...draft,stroke}
+  trace(stroke)
+  $('instruction').hidden=true
+  $('review').hidden=false
+  $('live').textContent='Cut ready. Redraw or press Split to score.'
+}
+$('redraw').onclick=()=>{cancel();board.focus({preventScroll:true})}
+$('confirm').onclick=()=>commit()
 function celebrate(){
   if(reduced.matches)return
   const colors=['#ff713d','#91d757','#ffd231','#ff596a','#fff']
@@ -1077,29 +1357,29 @@ function celebrate(){
     motion.onfinish=()=>piece.remove()
   }
 }
-function cut(line){
+function commit(){
+  if(!pending||!playable()||drag)return
+  const {part,halves}=pending
   cancel()
-  // List the left or upper piece first, regardless of drag direction.
-  if((Math.abs(line.x)>Math.abs(line.y)?line.x:line.y)>0){
-    line={x:-line.x,y:-line.y,d:-line.d}
-  }
-  const part=Math.round(area(clip(polygon,line))/area(polygon)*1000)
-  if(part<=0||part>=1000){toast('Missed! Try crossing the item.');return}
+  dismissToast()
   const points=Math.min(part,1000-part)/5
   play.cuts.push({part,points})
   if(!practice){
     save('daily',play)
     if(play.cuts.length===5)save('scores',{...read('scores',{}),[play.day]:total(play.cuts)})
   }
-  const box=[{x:-300,y:-300},{x:620,y:-300},{x:620,y:620},{x:-300,y:620}]
   const {key,pose}=items[round]
-  const halves=[1,-1].map(side=>{
-    const pts=clip(box,line,side).map(p=>p.x+','+p.y).join(' ')
-    const dx=line.x*side*19,dy=line.y*side*19
-    return `<clipPath id="half${side}"><polygon points="${pts}"/></clipPath>
-      <g transform="translate(${dx} ${dy})"><g clip-path="url(#half${side})">${render(key,'cut'+side,pose)}</g></g>`
-  })
-  $('subject').innerHTML=halves.join('')
+  const dx=halves[1].x-halves[0].x,dy=halves[1].y-halves[0].y
+  const dist=Math.hypot(dx,dy)||1
+  $('subject').innerHTML=halves.map((piece,i)=>{
+    const d=piece.loops.map(loop=>route(loop)+'Z').join('')
+    const shift=(i===0?-16:16)/dist
+    return `<defs><clipPath id="half${i}"><path d="${d}"/></clipPath></defs>
+      <g transform="translate(${dx*shift} ${dy*shift})">
+        <g clip-path="url(#half${i})">${render(key,'cut'+i,pose)}</g>
+        <path d="${d}" stroke="#251c17" stroke-width="5" stroke-linejoin="round" fill="none"/>
+      </g>`
+  }).join('')
   $('subject').setAttribute('style','transform:translateY(-8px) scale(.84)')
   if(!reduced.matches) $('subject').animate([{transform:'scale(1.07)'},{transform:'translateY(-8px) scale(.84)'}],{duration:310,easing:'ease-out'})
   board.className='reveal'
@@ -1118,51 +1398,56 @@ function cut(line){
 function point(e){
   return new DOMPoint(e.clientX,e.clientY).matrixTransform($('art').getScreenCTM().inverse())
 }
-function lineTo(e){
-  const p=point(e), dx=p.x-drag.start.x,dy=p.y-drag.start.y,len=Math.hypot(dx,dy)
-  if(len<10)return null
-  return {x:-dy/len,y:dx/len,d:(dx*p.y-dy*p.x)/len}
+function playable(){return !!play&&!showingResults&&round===play.cuts.length}
+function append(points,p){
+  const tail=points.at(-1)
+  if(!tail || Math.hypot(p.x-tail.x,p.y-tail.y)>1.5)points.push(p)
 }
-function playable(){return !showingResults&&round===play.cuts.length}
 board.onpointerdown=e=>{
   if(!playable()||drag||e.button!==0||!e.isPrimary)return
   dismissToast()
   for(const animation of $('subject').getAnimations())animation.finish()
-  cancel()
+  keyboard=null
   board.setPointerCapture(e.pointerId)
-  drag={id:e.pointerId,start:point(e)}
+  drag={id:e.pointerId,points:[point(e)]}
 }
 board.onpointermove=e=>{
   if(drag?.id!==e.pointerId)return
-  const line=lineTo(e)
-  if(line) drawLine(line)
-  else $('aim').innerHTML=''
+  const events=e.getCoalescedEvents?.()
+  for(const move of events?.length?events:[e])append(drag.points,point(move))
+  if(drag.points.length>1500){restore();toast('Try a shorter stroke.');return}
+  if(drag.points.length>1)trace(drag.points,drag.points.at(-1))
 }
 board.onpointerup=e=>{
   if(drag?.id!==e.pointerId)return
-  const line=lineTo(e)
-  if(line)cut(line)
-  else {cancel();toast('Drag a line, then release to cut')}
+  const points=drag.points
+  append(points,point(e))
+  if(points.length===1 && pending){restore();return}
+  preview(points)
 }
-board.onlostpointercapture=board.onpointercancel=e=>{if(drag?.id===e.pointerId)cancel()}
+board.onlostpointercapture=board.onpointercancel=e=>{if(drag?.id===e.pointerId)restore()}
+window.addEventListener('blur',()=>{if(drag)restore()})
 board.onkeydown=e=>{
   if(!playable())return
-  if(e.key==='Escape')return cancel()
-  if(drag)return
-  if(e.key==='Enter'&&keyAim){e.preventDefault();cut(keyAim);$('next').focus();return}
-  if(!e.key.startsWith('Arrow'))return
+  if(e.key==='Escape'){cancel();return}
+  if(drag||(!e.key.startsWith('Arrow')&&![' ','Enter'].includes(e.key)))return
   e.preventDefault()
-  keyAim??={angle:Math.PI/2,offset:-55}
-  const step=e.shiftKey?10:2
-  if(e.key==='ArrowLeft')keyAim.angle-=step*Math.PI/180
-  if(e.key==='ArrowRight')keyAim.angle+=step*Math.PI/180
-  if(e.key==='ArrowUp')keyAim.offset-=step
-  if(e.key==='ArrowDown')keyAim.offset+=step
-  keyAim.offset=Math.max(-150,Math.min(150,keyAim.offset))
-  keyAim.x=Math.cos(keyAim.angle)
-  keyAim.y=Math.sin(keyAim.angle)
-  keyAim.d=160*(keyAim.x+keyAim.y)+keyAim.offset
-  drawLine(keyAim)
+  if(e.repeat && !e.key.startsWith('Arrow'))return
+  if(e.key==='Enter'&&pending&&!keyboard){commit();$('next').focus();return}
+  keyboard??={x:-15,y:160,points:[]}
+  const pen=keyboard
+  if(e.key==='Enter'||e.key===' '){
+    if(pen.points.length>1){preview(pen.points);return}
+    if(!pen.points.length)append(pen.points,{x:pen.x,y:pen.y})
+    $('live').textContent='Drawing. Move with arrows, Enter to preview.'
+  }else{
+    const step=e.shiftKey?16:4
+    const travel=(positive,negative)=>step*((e.key===positive)-(e.key===negative))
+    pen.x=Math.min(340,Math.max(-20,pen.x+travel('ArrowRight','ArrowLeft')))
+    pen.y=Math.min(340,Math.max(-20,pen.y+travel('ArrowDown','ArrowUp')))
+    if(pen.points.length)append(pen.points,{x:pen.x,y:pen.y})
+  }
+  trace(pen.points,pen)
 }
 $('next').onclick=e=>{
   if(++round===5){finish();tone(520);tone(660,.22,.1);tone(820,.34,.2)}
@@ -1176,7 +1461,7 @@ function finish(){
   $('summary').innerHTML=`<h2>${practice?'Practice complete':'Daily complete!'}</h2>
     <div class="big">${total(play.cuts)}<small> / 500</small></div>
     <div class="results">${play.cuts.map(({part,points},i)=>`<div class="resultRow">${mini(items[i].key,'r'+i)} ${percentage(part)} / ${percentage(1000-part)} <b>${points} pts</b></div>`).join('')}</div>
-    ${practice?'':'<button class="primary" id="enterBoard">'+icon('trophy')+' Daily leaderboard</button>'}
+    ${practice?'':'<button class="primary" id="enterBoard">'+icon('trophy')+' Leaderboards</button>'}
     <div class="shareRow"><button class="primary" id="shareBtn">${icon('share')} Share score</button><button class="primary secondary" id="practiceBtn">${practice?'Play again':'Practice'}</button></div>
     <div id="countdown"></div>`
   $('practiceBtn').onclick=()=>begin({day:Math.floor(Math.random()*2147483647),cuts:[]})
@@ -1186,10 +1471,13 @@ function finish(){
 }
 function tick(){
   if(!showingResults){
-    if(dayNumber()!==daily.day && !play.cuts.length && !practice && !drag && !keyAim) loadDaily()
+    if(dayNumber()!==daily.day){
+      if(!play.cuts.length && !practice && !drag && !pending && !keyboard)loadDaily()
+      else $('freshDay').hidden=false
+    }
     return
   }
-  const time=DAY-Date.now()%DAY
+  const time=nextReset()-Date.now()
   const clock=[3600000,60000,1000].map((unit,i)=>String(Math.floor(time/unit)%(i?60:24)).padStart(2,'0')).join(':')
   if(dayNumber()!==daily.day){
     if($('newDay'))return
@@ -1212,16 +1500,18 @@ async function share(){
     field.select()
   }
 }
+$('freshDay').onclick=loadDaily
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})
+window.addEventListener('pageshow',tick)
 loadDaily()
 setInterval(tick,1000)
 </script>
 <script>
-const scorePolicy='eyJhbGciOiJFUzI1NiIsImp3ayI6eyJjcnYiOiJQLTI1NiIsImt0eSI6IkVDIiwieCI6IndidzRabkJBRE5tWUdqMXZhVVN4QUw3eWlybGtLTFdWU3hlZ25IVHpVbmsiLCJ5IjoicU9QZ2xBS2I0SjdfMWlVMkxGWGFZcjBKb1kyalZ3VGROSXFuTF9MZk5NYyJ9fQ.eyJzdWIiOiJURS11NmxvQmhka3c4VTNIN3F6MFZWUzFZU2NYSkxzSkc3NWpHbFF0NGJJIiwiaXNzIjoiaHR0cHM6Ly9zZWxmLWlzc3VlZC5tZSIsImNvbXBhdCI6IjIwMjUtMDgtMDEiLCJkYiI6eyJuYW1lIjoic3BsaXR6eSIsInRlbmFudCI6InNjb3JlcyJ9LCJzY2hlbWEiOiJDUkVBVEUgVEFCTEUgc2NvcmVzIChcbiBkYXkgSU5URUdFUiBOT1QgTlVMTCxcbiBwbGF5ZXIgSU5URUdFUiBQUklNQVJZIEtFWSxcbiBuaWNrbmFtZSBURVhUIE5PVCBOVUxMLFxuIHVuaXRzIElOVEVHRVIgTk9UIE5VTExcbik7XG5JTlNFUlQgSU5UTyBfZmlsdGVycyAodGFibGVfbmFtZSxmaWx0ZXJfbmFtZSxwcmVkaWNhdGUpIFZBTFVFUyAoJ3Njb3JlcycsJ3RvZGF5JywnZGF5ID0gQ0FTVChqdWxpYW5kYXkoZGF0ZSgnJ25vdycnKSktanVsaWFuZGF5KCcnMjAyNi0wMS0wMScnKSBBUyBJTlRFR0VSKSsxJyk7XG5JTlNFUlQgSU5UTyBfcnVsZXMgKHRhYmxlX25hbWUscnVsZV9uYW1lLG9wZXJhdGlvbixwcmVkaWNhdGUpIFZBTFVFUyAoJ3Njb3JlcycsJ3RvZGF5JywnaW5zZXJ0JywnTkVXLmRheSA9IENBU1QoanVsaWFuZGF5KGRhdGUoJydub3cnJykpLWp1bGlhbmRheSgnJzIwMjYtMDEtMDEnJykgQVMgSU5URUdFUikrMSBBTkQgTkVXLnBsYXllciBCRVRXRUVOIDEgQU5EIDI4MTQ3NDk3NjcxMDY1NSBBTkQgbGVuZ3RoKHRyaW0oTkVXLm5pY2tuYW1lKSkgQkVUV0VFTiAxIEFORCAxOCBBTkQgbGVuZ3RoKENBU1QoTkVXLm5pY2tuYW1lIEFTIEJMT0IpKTw9NzIgQU5EIENBU1QoTkVXLnVuaXRzIEFTIElOVEVHRVIpPU5FVy51bml0cyBBTkQgTkVXLnVuaXRzIEJFVFdFRU4gNSBBTkQgMjUwMCcpO1xuSU5TRVJUIElOVE8gX3J1bGVzICh0YWJsZV9uYW1lLHJ1bGVfbmFtZSxvcGVyYXRpb24scHJlZGljYXRlKSBWQUxVRVMgKCdzY29yZXMnLCdpbW11dGFibGUnLCd1cGRhdGUnLCdmYWxzZScpO1xuSU5TRVJUIElOVE8gX3J1bGVzICh0YWJsZV9uYW1lLHJ1bGVfbmFtZSxvcGVyYXRpb24scHJlZGljYXRlKSBWQUxVRVMgKCdzY29yZXMnLCdrZWVwJywnZGVsZXRlJywnZmFsc2UnKTsiLCJiZWZvcmUiOiJERUxFVEUgRlJPTSBzY29yZXMgV0hFUkUgZGF5IDwgQ0FTVChqdWxpYW5kYXkoZGF0ZSgnbm93JykpLWp1bGlhbmRheSgnMjAyNi0wMS0wMScpIEFTIElOVEVHRVIpKzE7In0.JfPYEGPQKAJg8Fwmcc3IZSPW_8xglAgJarg59x7rgMrIeqk_iNHgq5pVpRg0ABwHXwV3242wRC_-wlVPAx9MUQ'
+const scorePolicy='eyJhbGciOiJFUzI1NiIsImp3ayI6eyJjcnYiOiJQLTI1NiIsImt0eSI6IkVDIiwieCI6IndidzRabkJBRE5tWUdqMXZhVVN4QUw3eWlybGtLTFdWU3hlZ25IVHpVbmsiLCJ5IjoicU9QZ2xBS2I0SjdfMWlVMkxGWGFZcjBKb1kyalZ3VGROSXFuTF9MZk5NYyJ9fQ.eyJzdWIiOiJURS11NmxvQmhka3c4VTNIN3F6MFZWUzFZU2NYSkxzSkc3NWpHbFF0NGJJIiwiaXNzIjoiaHR0cHM6Ly9zZWxmLWlzc3VlZC5tZSIsImNvbXBhdCI6IjIwMjUtMDgtMDEiLCJkYiI6eyJuYW1lIjoic3BsaXR6eSIsInRlbmFudCI6ImRhaWx5LWFuZC1yZWNvcmRzIn0sInNjaGVtYSI6IkNSRUFURSBUQUJMRSBzY29yZXMgKFxuIGRheSBJTlRFR0VSIE5PVCBOVUxMLFxuIGVudHJ5IElOVEVHRVIgUFJJTUFSWSBLRVksXG4gcGxheWVyIElOVEVHRVIgTk9UIE5VTEwsXG4gbmlja25hbWUgVEVYVCBOT1QgTlVMTCxcbiB1bml0cyBJTlRFR0VSIE5PVCBOVUxMXG4pO1xuSU5TRVJUIElOVE8gX2ZpbHRlcnMgKHRhYmxlX25hbWUsZmlsdGVyX25hbWUscHJlZGljYXRlKSBWQUxVRVMgKCdzY29yZXMnLCdwb3N0ZWQnLCd0cnVlJyk7XG5JTlNFUlQgSU5UTyBfcnVsZXMgKHRhYmxlX25hbWUscnVsZV9uYW1lLG9wZXJhdGlvbixwcmVkaWNhdGUpIFZBTFVFUyAoJ3Njb3JlcycsJ3RvZGF5JywnaW5zZXJ0JywnTkVXLmRheSA9IENBU1QoanVsaWFuZGF5KGRhdGUoJydub3cnJywnJy04IGhvdXJzJycpKS1qdWxpYW5kYXkoJycyMDI2LTAxLTAxJycpIEFTIElOVEVHRVIpKzIgQU5EIE5FVy5wbGF5ZXIgQkVUV0VFTiAxIEFORCAyNzQ4Nzc5MDY5NDMgQU5EIE5FVy5lbnRyeT1ORVcuZGF5KjI3NDg3NzkwNjk0NCtORVcucGxheWVyIEFORCBDQVNUKE5FVy5wbGF5ZXIgQVMgSU5URUdFUik9TkVXLnBsYXllciBBTkQgbGVuZ3RoKHRyaW0oTkVXLm5pY2tuYW1lKSkgQkVUV0VFTiAxIEFORCAxOCBBTkQgbGVuZ3RoKENBU1QoTkVXLm5pY2tuYW1lIEFTIEJMT0IpKTw9NzIgQU5EIENBU1QoTkVXLnVuaXRzIEFTIElOVEVHRVIpPU5FVy51bml0cyBBTkQgTkVXLnVuaXRzIEJFVFdFRU4gNSBBTkQgMjUwMCcpO1xuSU5TRVJUIElOVE8gX3J1bGVzICh0YWJsZV9uYW1lLHJ1bGVfbmFtZSxvcGVyYXRpb24scHJlZGljYXRlKSBWQUxVRVMgKCdzY29yZXMnLCdpbW11dGFibGUnLCd1cGRhdGUnLCdmYWxzZScpO1xuSU5TRVJUIElOVE8gX3J1bGVzICh0YWJsZV9uYW1lLHJ1bGVfbmFtZSxvcGVyYXRpb24scHJlZGljYXRlKSBWQUxVRVMgKCdzY29yZXMnLCdrZWVwJywnZGVsZXRlJywnZmFsc2UnKTsifQ.PKFpqguMKkEIVmblQGR8xPDvnLlaEOh0UdDNF4pesJRMnQuiwtfXWiVb1RmuksLweEr-WW7RYIYRbWwtrfOaWA'
 </script>
 <script>
 'use strict'
-// The policy is public. Only today's rows are readable, and visitors can
-// add a score but cannot edit or delete posted scores.
+// Public scores. Only one new entry per browser ID and challenge.
 async function scoresRequest(sql,parameters){
   const controller=new AbortController()
   const timeout=setTimeout(()=>controller.abort(),8000)
@@ -1238,62 +1528,94 @@ async function scoresRequest(sql,parameters){
   } finally {clearTimeout(timeout)}
 }
 const nicknameOK=name=>/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ._’'-]{0,17}$/u.test(name)
-function playerForDay(day){
-  let saved=read('player',null)
-  if(saved?.day===day)return saved
+function browserPlayer(){
+  const saved=read('rankID',null)
+  if(saved)return saved
   const [a,b,c]=crypto.getRandomValues(new Uint16Array(3))
-  saved={day,id:a*4294967296+b*65536+c||1}
-  save('player',saved)
-  return saved
+  const id=(a%64)*4294967296+b*65536+c||1
+  save('rankID',id)
+  return id
 }
-const rankQuery=`WITH ranked AS (
-  SELECT player,nickname,units,rank() OVER (ORDER BY units DESC) AS place,
-    row_number() OVER (ORDER BY units DESC,player) AS position,
-    count(*) OVER () AS players FROM scores WHERE day=?
-) SELECT * FROM ranked WHERE position BETWEEN ? AND ? OR player=? ORDER BY position`
+function rankQuery(allTime){
+  const pool=allTime ?
+    'SELECT * FROM (SELECT *,row_number() OVER (PARTITION BY player ORDER BY units DESC,day) AS best FROM scores) WHERE best=1' :
+    'SELECT * FROM scores WHERE day=?'
+  return `WITH pool AS (${pool}), ranked AS (
+    SELECT day,player,nickname,units,rank() OVER (ORDER BY units DESC) AS place,
+      row_number() OVER (ORDER BY units DESC,day,player) AS position,
+      count(*) OVER () AS players FROM pool
+  ) SELECT * FROM ranked WHERE position BETWEEN ? AND ? OR player=? ORDER BY position`
+}
 function openRanks(){
   const day=dayNumber()
   const eligible=daily.day===day && daily.cuts.length===5
-  const me=playerForDay(day)
+  const me=browserPlayer()
   const units=eligible?daily.cuts.reduce((sum,c)=>sum+Math.min(c.part,1000-c.part),0):0
   modal('Leaderboard',`
     <div id="standings">
-      <div class="today">Daily #${day} · Resets at midnight UTC</div>
+      <div class="switch" role="group" aria-label="Leaderboard period">
+        <button id="dailyTab" aria-pressed="true">Daily</button>
+        <button id="allTab" aria-pressed="false">All time</button>
+      </div>
+      <div id="rankCaption" class="today"></div>
       <div id="myRank" aria-live="polite"></div>
       <form id="submitScore" hidden>
         <label for="nickname">Post your ${units/5} points</label>
         <div><input id="nickname" required maxlength="18" aria-label="Public nickname" placeholder="Nickname" autocomplete="off" autocapitalize="words" spellcheck="false">
         <button class="primary" id="post" type="submit">Post score</button></div>
-        <small>Your nickname and score will be public today.</small>
+        <small>Your nickname and score will stay public. Your best daily score appears on All time.</small>
       </form>
       <div id="rankStatus" role="status"></div>
       <div id="rankList"></div>
       <div class="rankActions"><button id="prevPage" hidden>Previous</button><button id="refresh">Refresh</button><button id="nextPage" hidden>More</button></div>
     </div>`)
   const box=$('standings'), form=$('submitScore'), note=$('rankStatus'), list=$('rankList')
-  let first=1,busy=false
+  let first=1,busy=false,allTime=false,requestID=0
   const size=15
   $('nickname').value=read('nickname','')
-  if(!eligible)$('myRank').textContent='Finish today’s five rounds to post a score.'
+  function switchTo(records){
+    if(busy && form.dataset.posting)return
+    busy=false
+    requestID++
+    allTime=records
+    first=1
+    list.replaceChildren()
+    form.hidden=true
+    $('prevPage').hidden=$('nextPage').hidden=true
+    $('dailyTab').setAttribute('aria-pressed',String(!records))
+    $('allTab').setAttribute('aria-pressed',String(records))
+    $('rankCaption').textContent=records?'Best daily score per browser · Since #358':
+      'Daily #'+day+' · Resets at '+new Date(nextReset()).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',timeZoneName:'short'})
+    $('myRank').className=''
+    $('myRank').textContent=records||eligible?'':'Finish today’s five rounds to post a score.'
+    refresh()
+  }
+  $('dailyTab').onclick=()=>switchTo(false)
+  $('allTab').onclick=()=>switchTo(true)
   function draw(rows){
-    const own=rows.find(row=>row.player===me.id)
+    const own=rows.find(row=>row.player===me)
     const count=rows[0]?.players||0
     if(own){
       $('myRank').textContent='You’re #'+own.place+' of '+count+'  ·  '+own.units/5+' pts'
       $('myRank').className='placed'
-      save('posted',day)
+      if(!allTime)save('posted',day)
     }
-    form.hidden=!eligible || !!own
-    note.textContent=count?'':'No scores yet. Be the first!'
+    form.hidden=allTime || !eligible || !!own
+    note.textContent=count?'':allTime?'Post a daily score to start the board.':'No scores yet. Be the first!'
     list.replaceChildren()
     for(const row of rows){
       if(row.position<first || row.position>=first+size)continue
       const item=document.createElement('div')
-      item.className='rankEntry'+(row.player===me.id?' mine':'')
+      item.className='rankEntry'+(row.player===me?' mine':'')
       const place=document.createElement('b'),name=document.createElement('span'),score=document.createElement('b')
       place.textContent='#'+row.place
       name.textContent=nicknameOK(row.nickname)?row.nickname:'Player'
       name.dir='auto'
+      if(allTime){
+        const when=document.createElement('small')
+        when.textContent='Daily #'+row.day
+        name.append(when)
+      }
       score.textContent=row.units/5+' pts'
       item.append(place,name,score)
       list.append(item)
@@ -1306,26 +1628,30 @@ function openRanks(){
     if(busy)return
     if(day!==dayNumber()){$('modal').close();openRanks();return}
     busy=true
+    const current=++requestID
+    if(postName)form.dataset.posting='1'
     const action=$('post')
     action.disabled=true
     note.textContent=postName?'Posting score…':'Loading scores…'
     try {
       if(postName){
-        await scoresRequest(`INSERT INTO scores (day,player,nickname,units)
-          SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM scores WHERE player=?)`,
-          [day,me.id,postName,units,me.id])
+        await scoresRequest(`INSERT INTO scores (entry,day,player,nickname,units)
+          SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM scores WHERE day=? AND player=?)`,
+          [day*274877906944+me,day,me,postName,units,day,me])
         save('nickname',postName)
         first=1
       }
-      const rows=await scoresRequest(rankQuery,[day,first,first+size-1,me.id])
-      if(!box.isConnected)return
-      if(postName && !rows.some(r=>r.player===me.id))throw Error('Not confirmed')
+      const params=[first,first+size-1,me]
+      if(!allTime)params.unshift(day)
+      const rows=await scoresRequest(rankQuery(allTime),params)
+      if(!box.isConnected || current!==requestID)return
+      if(postName && !rows.some(r=>r.player===me))throw Error('Not confirmed')
       draw(rows)
     } catch {
-      if(!box.isConnected)return
+      if(!box.isConnected || current!==requestID)return
       note.textContent=postName?'Couldn’t confirm your score. Refresh to check or try again.':'Scores are unavailable. You can still play. Try Refresh shortly.'
-      if(eligible && read('posted',null)!==day)form.hidden=false
-    } finally {busy=false;action.disabled=false}
+      if(!allTime && eligible && read('posted',null)!==day)form.hidden=false
+    } finally {if(current===requestID){busy=false;action.disabled=false;delete form.dataset.posting}}
   }
   form.onsubmit=e=>{
     e.preventDefault()
@@ -1339,7 +1665,7 @@ function openRanks(){
   $('prevPage').onclick=()=>{if(!busy){first=Math.max(1,first-size);refresh()}}
   $('nextPage').onclick=()=>{if(!busy){first+=size;refresh()}}
   $('refresh').onclick=()=>refresh()
-  refresh()
+  switchTo(false)
 }
 $('ranks').onclick=openRanks
 if(location.protocol==='https:' && 'serviceWorker' in navigator && document.querySelector('meta[name="splitzy-bundle"]')){
