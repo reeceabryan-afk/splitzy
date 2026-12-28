@@ -65,7 +65,7 @@ h1 svg{position:absolute;left:0;bottom:-6px;width:100%;height:10px;fill:currentC
 .reveal #decor{opacity:0}
 #feedback{position:absolute;bottom:16px;left:50%;white-space:nowrap;transform:translateX(-50%);padding:6px 17px;border-radius:40px;background:var(--cream);font-size:21px;border:2px solid}
 #feedback span{color:#aa441e}
-#instruction,#next,#review{margin:clamp(20px,3.4vh,36px) auto 0;height:50px;gap:10px;font-weight:900;font-size:20px;letter-spacing:-.4px}
+#instruction,#next,#review,#retry{margin:clamp(20px,3.4vh,36px) auto 0;height:50px;gap:10px;font-weight:900;font-size:20px;letter-spacing:-.4px}
 #instruction svg{width:47px;height:34px;margin-right:2px}
 .primary{background:#ff793e;border:var(--stroke);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:0 28px;height:52px;font-weight:1000;gap:10px}
 .primary:active{box-shadow:0 1px 0}
@@ -108,7 +108,7 @@ textarea{background:white;font:inherit;font-size:16px;width:100%;height:190px;pa
   .nav{height:68px}
   main{margin-top:20px}
   h1{margin:4px 0 23px;font-size:48px}
-  #instruction,#next,#review{margin-top:17px}
+  #instruction,#next,#review,#retry{margin-top:17px}
   #progress{margin-top:12px}
   :root{--board:clamp(292px,100svh - 360px,438px)}
 }
@@ -127,7 +127,7 @@ textarea{background:white;font:inherit;font-size:16px;width:100%;height:190px;pa
   .hud{inset:14px 14px auto;font-size:16px}
   .round{font-size:14px;padding:7px 10px}
   .score svg{width:22px;height:22px}
-  #instruction,#next,#review{margin-top:19px;font-size:18px;gap:7px}
+  #instruction,#next,#review,#retry{margin-top:19px;font-size:18px;gap:7px}
   #instruction svg{width:40px}
   .token{width:42px;height:42px}
   .token svg{width:31px;height:31px}
@@ -143,7 +143,7 @@ textarea{background:white;font:inherit;font-size:16px;width:100%;height:190px;pa
   .nav{height:60px}
   h1{margin:3px 0 19px;font-size:39px}
   #board{height:clamp(265px,100svh - 320px,380px)}
-  #instruction,#next,#review{margin-top:12px}
+  #instruction,#next,#review,#retry{margin-top:12px}
   #progress{margin-top:7px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -217,6 +217,15 @@ body:has(#summary:not([hidden])) .daily{margin-bottom:18px}
 #next::after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:#9a3418;pointer-events:none;transform-origin:left;animation:remaining var(--reveal) linear forwards}
 @keyframes remaining{to{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){#next::after{display:none}}
+
+#retry{display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1.3;letter-spacing:0}
+#retry strong{display:block;color:#a9261c;font-size:18px;font-weight:1000}
+#keepCut{flex:none;text-decoration:underline;text-underline-offset:3px;padding:10px 5px}
+@media(max-width:480px){
+  #retry:has(#keepCut:not([hidden])){flex-direction:column;height:auto;gap:1px}
+  #retry{font-size:15px}
+  #retry strong{font-size:17px}
+}
 </style>
 <!--
 Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito) Nunito-Italic[wght].ttf: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
@@ -555,6 +564,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div id="instruction">
       <svg viewBox="0 0 53 36" aria-hidden="true"><g stroke="#251c17" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" fill="none"><path d="M2 27L35 4" stroke-dasharray="5 6"/><path fill="#fff" d="M34 32L22 25Q18 20 24 20L29 22L21 12C18 7 23 5 26 8L33 15Q33 10 38 13Q39 9 43 12Q47 10 50 17Q53 22 48 29L43 33Q39 36 34 32Z"/><path d="M38 13l1 2M43 12l1 2"/></g></svg>
       <span>Draw through the item</span>
+    </div>
+    <div id="retry" hidden>
+      <div><strong id="retryTitle"></strong><span>Try one smooth swipe. Curves are fine!</span></div>
+      <button id="keepCut" hidden>Use last line</button>
     </div>
     <div id="review" hidden>
       <button class="primary secondary" id="redraw"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10A9 9 0 1 1 6 19 M3 4V10H9"/></svg>Redraw</button>
@@ -1114,6 +1127,28 @@ const splitShape = (() => {
     for(let i=Math.floor(a)+1;i<b;i++)out.push(points[i%points.length])
     return out
   }
+  // A small hook made by a fingertip should behave like a single pass.
+  // Splice out just the loop, keeping the rest of the freehand curve.
+  function prepareStroke(outline,stroke){
+    const points=[]
+    for(const p of stroke){
+      for(let j=points.length-3;j>=0;j--){
+        const hit=intersection(points.at(-1),p,points[j],points[j+1])
+        if(!hit)continue
+        const loop=points.slice(j+1)
+        if(loop.every(q=>Math.hypot(q.x-hit.x,q.y-hit.y)<=10)){
+          points.length=j+1
+          if(hit.u>0)points.push({x:hit.x,y:hit.y})
+          j=points.length-2
+        }else if(inside(hit,outline)){
+          return {error:'Your line made a loop at the X.',crossing:hit,loop:[hit,...loop,hit]}
+        }
+        // Crossings on the background cannot change the pieces.
+      }
+      points.push(p)
+    }
+    return {points}
+  }
   // Each inside stroke segment has two ends on the perimeter. Follow
   // alternating perimeter arcs and these segments to trace the pieces.
   function pieces(hits,outline,side){
@@ -1157,14 +1192,13 @@ const splitShape = (() => {
   return function split(outline,stroke){
     if(stroke.length<2)return {error:'Draw through the whole item.'}
     // A subpixel offset resolves exact vertex contacts consistently.
-    const line=stroke.map(p=>({x:p.x+.000001,y:p.y+.000002}))
-    if(inside(line[0],outline)||inside(line.at(-1),outline))return {error:'Start and finish outside the item.'}
+    if(inside(stroke[0],outline)||inside(stroke.at(-1),outline))return {error:'Start and finish outside the item.'}
+    const prepared=prepareStroke(outline,stroke)
+    if(prepared.error)return prepared
+    const line=prepared.points.map(p=>({x:p.x+.000001,y:p.y+.000002}))
     const hits=[]
     for(let i=0;i<line.length-1;i++){
       const a=line[i],b=line[i+1]
-      for(let j=0;j<i-1;j++){
-        if(intersection(a,b,line[j],line[j+1]))return {error:'Draw again without crossing your line.'}
-      }
       for(let j=0;j<outline.length;j++){
         const h=intersection(a,b,outline[j],outline[(j+1)%outline.length])
         if(h)hits.push({x:h.x,y:h.y,along:i+h.t,edge:j+h.u})
@@ -1185,7 +1219,7 @@ const splitShape = (() => {
     const total=halves[0].area+halves[1].area
     const part=Math.round(1000*halves[0].area/total)
     if(!(part>0&&part<1000))return {error:'Too close to the edge. Draw again.'}
-    return {halves,part}
+    return {halves,part,stroke:prepared.points}
   }
 })()
 </script>
@@ -1257,7 +1291,7 @@ $('modal').onclick=e=>{
 $('how').onclick=()=>{
   modal('How to play',mini('cookie','example','example').replace('</svg>','<path d="M58 296L253 35" stroke="white" stroke-width="11" stroke-dasharray="18 13"/></svg>')+
     `<p>Split five objects as close to <b>50/50</b> as you can. Everything inside the outline counts!</p>
-     <p>Start outside the item and draw through it. Curves count! Lift to preview, redraw as often as you like, then tap <b>Split</b> once. The next round starts automatically.</p>
+     <p>Start outside the item and swipe through it once. Your line can curve, but avoid loops. Lift to preview, redraw as often as you like, then tap <b>Split</b>.</p>
      <p>Double the smaller percentage for your points. A 48/52 split earns 96 out of 100.</p>
      <p>On a keyboard, move with the arrows. Space starts your stroke. Enter previews, then Enter confirms. Esc clears.</p>
      <button class="primary" id="gotIt">Got it</button>`)
@@ -1343,6 +1377,7 @@ function trace(points,cursor){
 function cancel(){
   drag=pending=keyboard=null
   $('aim').replaceChildren()
+  $('retry').hidden=true
   $('review').hidden=true
   $('instruction').hidden=!playable()
 }
@@ -1351,13 +1386,37 @@ function restore(){
   if(pending)trace(pending.stroke)
   else $('aim').replaceChildren()
 }
+function showLoop(stroke,draft){
+  const {x,y}=draft.crossing
+  trace(stroke)
+  $('aim').insertAdjacentHTML('beforeend',`
+    <path d="${route(draft.loop)}" fill="#ff51454d" stroke="#c32d25" stroke-width="5"/>
+    <g transform="translate(${x} ${y})" stroke="white" stroke-width="3.5">
+      <circle r="16" fill="#b8231d"/>
+      <path d="M-6 -6L6 6M-6 6L6 -6"/>
+    </g>`)
+  $('instruction').hidden=$('review').hidden=true
+  $('retryTitle').textContent=draft.error
+  $('keepCut').hidden=!pending
+  $('retry').hidden=false
+  $('live').textContent=$('retry').innerText
+}
+function clearLoop(){
+  if($('retry').hidden)return
+  $('retry').hidden=true
+  $('instruction').hidden=!!pending
+  $('review').hidden=!pending
+  restore()
+}
+$('keepCut').onclick=()=>{clearLoop();board.focus({preventScroll:true})}
 function preview(stroke){
   restore()
   if(stroke.length<2){toast('Draw from outside to outside.');return}
   const draft=splitShape(polygon,stroke)
+  if(draft.crossing){showLoop(stroke,draft);return}
   if(draft.error){toast(draft.error);return}
-  pending={...draft,stroke}
-  trace(stroke)
+  pending=draft
+  trace(draft.stroke)
   $('instruction').hidden=true
   $('review').hidden=false
   $('live').textContent='Cut ready. Redraw or press Split to score.'
@@ -1403,7 +1462,7 @@ function celebrate(){
   }
 }
 function commit(){
-  if(!pending||!playable()||drag)return
+  if(!pending||!playable()||drag||!$('retry').hidden)return
   const {part,halves}=pending
   cancel()
   dismissToast()
@@ -1452,6 +1511,7 @@ function append(points,p){
 }
 board.onpointerdown=e=>{
   if(!playable()||drag||e.button!==0||!e.isPrimary)return
+  clearLoop()
   dismissToast()
   for(const animation of $('subject').getAnimations())animation.finish()
   keyboard=null
@@ -1480,6 +1540,10 @@ board.onkeydown=e=>{
   if(drag||(!e.key.startsWith('Arrow')&&![' ','Enter'].includes(e.key)))return
   e.preventDefault()
   if(e.repeat && !e.key.startsWith('Arrow'))return
+  if(!$('retry').hidden){
+    clearLoop()
+    if(e.key==='Enter')return
+  }
   if(e.key==='Enter'&&pending&&!keyboard){commit();$('next').focus();return}
   keyboard??={x:-15,y:160,points:[]}
   const pen=keyboard
