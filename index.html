@@ -31,9 +31,9 @@
 *{box-sizing:border-box}
 body,h1,h2,p,ol{margin:0}
 [hidden]{display:none!important}
-button{cursor:pointer;border:0;padding:0;font:inherit;background:none;color:inherit;transition:transform .15s,background .15s;touch-action:manipulation}
-button:hover{transform:translateY(-2px)}
-button:active{transform:translateY(2px)}
+button{cursor:pointer;border:0;padding:0;font:inherit;background:none;color:inherit;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button>*{pointer-events:none}
+button:active{filter:brightness(.94)}
 :focus-visible{outline:3px solid #3175c7;outline-offset:5px}
 svg{width:1.35em;height:1.35em;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 header{border-bottom:1.5px solid #e8dece}
@@ -43,7 +43,6 @@ header{border-bottom:1.5px solid #e8dece}
 .brand svg{position:absolute;right:-29px;top:-7px;width:29px;fill:var(--orange);stroke:none;transform:skew(8deg)}
 nav{gap:12px;margin-right:-9px}
 nav button,#close{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
-nav button:hover,#close:hover{background:#f6ecda}
 nav svg{width:26px;height:26px}
 main{width:min(700px,100% - 40px);margin:clamp(25px,4.3vh,56px) auto 30px;text-align:center}
 .daily{gap:8px;font-size:15px;font-weight:1000;letter-spacing:1.7px;text-transform:uppercase}
@@ -69,7 +68,6 @@ h1 svg{position:absolute;left:0;bottom:-6px;width:100%;height:10px;fill:currentC
 #instruction,#next,#review{margin:clamp(20px,3.4vh,36px) auto 0;height:50px;gap:10px;font-weight:900;font-size:20px;letter-spacing:-.4px}
 #instruction svg{width:47px;height:34px;margin-right:2px}
 .primary{background:#ff793e;border:var(--stroke);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:0 28px;height:52px;font-weight:1000;gap:10px}
-.primary:hover{background:#ff8953}
 .primary:active{box-shadow:0 1px 0}
 .primary svg{width:22px;height:22px;stroke-width:2.7}
 #progress{list-style:none;padding:0;margin:clamp(16px,2.7vh,32px) auto 0}
@@ -92,7 +90,6 @@ h1 svg{position:absolute;left:0;bottom:-6px;width:100%;height:10px;fill:currentC
 .resultRow b{margin-left:auto;font-weight:1000}
 .shareRow{gap:10px;flex-wrap:wrap}
 .secondary{background:var(--cream)}
-.secondary:hover{background:#fff}
 #countdown{margin-top:20px;font-size:16px}
 dialog{width:min(92%,440px);text-align:center;padding:32px}
 dialog::backdrop{background:#24180866;backdrop-filter:blur(3px)}
@@ -163,7 +160,6 @@ textarea{background:white;font:inherit;font-size:16px;width:100%;height:190px;pa
 .confetti{position:absolute;top:50%;left:50%;width:10px;height:16px;pointer-events:none;border:1.5px solid var(--ink);border-radius:3px}
 #ranks svg,#enterBoard svg{fill:#ffcf3c;stroke-width:1.9}
 #enterBoard{margin:14px auto 0;width:100%;background:#fffaf0}
-#enterBoard:hover{background:white}
 dialog:has(#standings){padding:26px 18px 18px;max-height:90svh}
 dialog:has(#standings) h2{font-size:30px}
 .today,#rankStatus,#myRank{font-size:15px;margin:6px 0}
@@ -211,6 +207,16 @@ body:has(#summary:not([hidden])) .daily{margin-bottom:18px}
 #submitScore small{font-weight:700;font-size:14px}
 #rankCaption{font-size:14px}
 @media(max-width:360px){#review button{min-width:116px}}
+
+@media(hover:hover) and (pointer:fine){
+  nav button:hover,#close:hover{background:#f6ecda}
+  .primary:hover{background:#ff8953}
+  .secondary:hover,#enterBoard:hover{background:#fff}
+}
+#next{position:relative;overflow:hidden}
+#next::after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:#9a3418;pointer-events:none;transform-origin:left;animation:remaining var(--reveal) linear forwards}
+@keyframes remaining{to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){#next::after{display:none}}
 </style>
 <!--
 Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito) Nunito-Italic[wght].ttf: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
@@ -1243,12 +1249,15 @@ function modal(title,html){
   $('modal').showModal()
 }
 $('close').onclick=()=>$('modal').close()
-$('modal').onclick=e=>{const box=$('modal').getBoundingClientRect()
+$('modal').onclick=e=>{
+  // A tab can resize the dialog before its click bubbles here.
+  if(e.target!==e.currentTarget)return
+  const box=$('modal').getBoundingClientRect()
   if(e.clientX<box.left || e.clientX>box.right || e.clientY<box.top || e.clientY>box.bottom) $('modal').close()}
 $('how').onclick=()=>{
   modal('How to play',mini('cookie','example','example').replace('</svg>','<path d="M58 296L253 35" stroke="white" stroke-width="11" stroke-dasharray="18 13"/></svg>')+
     `<p>Split five objects as close to <b>50/50</b> as you can. Everything inside the outline counts!</p>
-     <p>Start outside the item and draw through it. Curves count! Lift to preview, redraw as often as you like, then tap <b>Split</b> to score.</p>
+     <p>Start outside the item and draw through it. Curves count! Lift to preview, redraw as often as you like, then tap <b>Split</b> once. The next round starts automatically.</p>
      <p>Double the smaller percentage for your points. A 48/52 split earns 96 out of 100.</p>
      <p>On a keyboard, move with the arrows. Space starts your stroke. Enter previews, then Enter confirms. Esc clears.</p>
      <button class="primary" id="gotIt">Got it</button>`)
@@ -1279,6 +1288,7 @@ function loadDaily(){
   begin(daily)
 }
 function begin(data){
+  clearTimeout(advanceTimer)
   cancel()
   play=data
   practice=play!==daily
@@ -1353,7 +1363,26 @@ function preview(stroke){
   $('live').textContent='Cut ready. Redraw or press Split to score.'
 }
 $('redraw').onclick=()=>{cancel();board.focus({preventScroll:true})}
-$('confirm').onclick=()=>commit()
+const splitButton=$('confirm')
+splitButton.onclick=commit
+// Handle a completed finger tap directly. Avoid waiting for a synthesized
+// mouse click and suppress that click so it cannot hit the next button.
+let tapStart=null
+splitButton.addEventListener('touchstart',e=>{
+  tapStart=e.touches.length===1?e.touches[0]:null
+},{passive:true})
+splitButton.addEventListener('touchcancel',()=>{tapStart=null})
+splitButton.addEventListener('touchend',e=>{
+  const start=tapStart, end=e.changedTouches[0]
+  tapStart=null
+  if(!start||e.touches.length||start.identifier!==end.identifier||!e.cancelable)return
+  if(Math.hypot(end.clientX-start.clientX,end.clientY-start.clientY)>14)return
+  if(!splitButton.contains(document.elementFromPoint(end.clientX,end.clientY)))return
+  e.preventDefault()
+  commit()
+},{passive:false})
+let advanceTimer
+const revealMs=1900
 function celebrate(){
   if(reduced.matches)return
   const colors=['#ff713d','#91d757','#ffd231','#ff596a','#fff']
@@ -1404,6 +1433,8 @@ function commit(){
   $('feedback').hidden=$('next').hidden=false
   $('feedback').innerHTML=`${percentage(part)} / ${percentage(1000-part)} &nbsp; <span>+${points} pts</span>`
   $('next').firstElementChild.textContent=round===4?'See results':'Next item'
+  $('next').style.setProperty('--reveal',revealMs+'ms')
+  advanceTimer=setTimeout(advance,revealMs)
   $('live').textContent=$('feedback').textContent
   hud()
   tone(340)
@@ -1465,10 +1496,21 @@ board.onkeydown=e=>{
   }
   trace(pen.points,pen)
 }
-$('next').onclick=e=>{
-  if(++round===5){finish();tone(520);tone(660,.22,.1);tone(820,.34,.2)}
-  else {showItem();if(e.detail===0)board.focus()}
+function advance(){
+  if(showingResults||play.cuts.length!==round+1)return
+  clearTimeout(advanceTimer)
+  const keepFocus=document.activeElement===$('next')
+  round++
+  if(round===5){
+    finish()
+    tone(520);tone(660,.22,.1);tone(820,.34,.2)
+    if(keepFocus)$('shareBtn').focus({preventScroll:true})
+  }else{
+    showItem()
+    if(keepFocus)board.focus({preventScroll:true})
+  }
 }
+$('next').onclick=advance
 function finish(){
   dismissToast()
   showingResults=true
