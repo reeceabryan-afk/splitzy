@@ -239,6 +239,20 @@ body:has(#summary:not([hidden])) .daily{margin-bottom:18px}
 #place svg{width:1.12em;height:1.12em}
 .reveal #place{display:none}
 @media(max-width:365px){#place{font-size:12px;gap:3px}}
+#editHint{display:none;position:absolute;bottom:4%;width:100%;font-size:clamp(13px,3.7vw,17px);pointer-events:none}
+#game:has(#review:not([hidden])) #place{display:none}
+#game:has(#review:not([hidden])) #editHint{display:block}
+#quip{position:absolute;inset:0;margin:auto;height:fit-content;transform:rotate(-2deg);width:min(87%,405px);padding:22px 18px 18px;background:var(--cream);border:3px solid;border-radius:23px;box-shadow:0 5px var(--ink);font:normal clamp(21px,5vw,28px)/1.12 Lilita,sans-serif;text-wrap:balance;pointer-events:none}
+#quip svg{position:absolute;top:0;left:50%;transform:translate(-50%,-68%) rotate(12deg);width:54px;height:54px}
+#board:has(#quip:not([hidden])) .stage{opacity:.38}
+@media(prefers-reduced-motion:no-preference){
+  #quip{animation:quipPop .28s cubic-bezier(.18,1.5,.45,1)}
+  @keyframes quipPop{from{transform:rotate(6deg) scale(.7);opacity:0}}
+}
+@media(max-height:700px){
+  #quip{font-size:20px;padding:18px 12px 12px}
+  #quip svg{width:40px;height:40px}
+}
 </style>
 <!--
 Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito) Nunito-Italic[wght].ttf: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
@@ -573,6 +587,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </svg>
       </div>
       <div id="place" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0q0 5-8 13Z" fill="#ff7943"/><circle cx="12" cy="9" r="2.7" fill="white"/></svg><b id="city"></b> · <span id="itemName"></span></div>
+      <div id="editHint" aria-hidden="true">Swipe again to change your line</div>
+      <div id="quip" hidden aria-hidden="true">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="29" fill="#ffcb39" stroke-width="4"/>
+          <path d="M9 33Q17 64 47 52Q61 45 59 26Q54 48 37 48Q18 50 9 33" fill="#ff9136" stroke="none"/>
+          <g fill="currentColor" stroke="none">
+            <ellipse cx="21" cy="29" rx="3.6" ry="5"/><ellipse cx="43" cy="29" rx="3.6" ry="5"/>
+          </g>
+          <path d="M15 18L27 21M37 18Q43 12 50 16M25 42Q35 44 41 36" stroke-width="3.6"/>
+        </svg>
+        <span id="quipText"></span>
+      </div>
       <div id="feedback" hidden></div>
     </div>
     <div id="instruction">
@@ -584,7 +610,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <button id="keepCut" hidden>Use last line</button>
     </div>
     <div id="review" hidden>
-      <button class="primary secondary" id="redraw"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10A9 9 0 1 1 6 19 M3 4V10H9"/></svg>Redraw</button>
+      <button class="primary secondary" id="redraw" aria-label="Redraw — scores your current cut and moves on" title="Scores your current cut and moves on"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10A9 9 0 1 1 6 19 M3 4V10H9"/></svg>Redraw</button>
       <button class="primary" id="confirm"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 13l5 5L21 6"/></svg>Split</button>
     </div>
     <button class="primary" id="next" hidden><span></span><svg><use href="#arrow"/></svg></button>
@@ -1249,7 +1275,8 @@ $('modal').onclick=e=>{
 $('how').onclick=()=>{
   modal('How to play',mini('pizza','example','example').replace('</svg>','<path d="M58 296L253 35" stroke="white" stroke-width="11" stroke-dasharray="18 13"/></svg>')+
     `<p>Split five items from San Diego, NYC and San Francisco as close to <b>50/50</b> as you can. Only the area inside the black outline counts. Shadows and sparkles are outside.</p>
-     <p>Start outside the item and swipe through it once. Your line can curve, but avoid loops. Lift to preview, redraw as often as you like, then tap <b>Split</b>.</p>
+     <p>Start outside the item and swipe through it once. Your line can curve, but avoid loops. Lift to preview. Swipe again to change your line.</p>
+     <p>Tap <b>Split</b> to score. <b>Redraw</b> is a prank. It scores the line on screen and moves you on, too.</p>
      <p>Double the smaller percentage for your points. A 48/52 split earns 96 out of 100.</p>
      <p>On a keyboard, move with the arrows. Space starts your stroke. Enter previews, then Enter confirms. Esc clears.</p>
      <button class="primary" id="gotIt">Got it</button>`)
@@ -1312,7 +1339,7 @@ function showItem(){
   showingResults=false
   $('game').hidden=false
   $('summary').hidden=true
-  $('next').hidden=$('feedback').hidden=true
+  $('next').hidden=$('feedback').hidden=$('quip').hidden=true
   $('instruction').hidden=false
   board.className=''
   $('subject').removeAttribute('style')
@@ -1381,11 +1408,26 @@ function preview(stroke){
   trace(draft.stroke)
   $('instruction').hidden=true
   $('review').hidden=false
-  $('live').textContent='Cut ready. Redraw or press Split to score.'
+  $('live').textContent='Cut ready. Swipe again to change it. Both buttons score this cut.'
 }
-$('redraw').onclick=()=>{cancel();board.focus({preventScroll:true})}
+const redrawQuips=[
+  'Oh, you think you can just start over? No consequences?',
+  'I saw that line. You saw that line. It counts.',
+  'A second chance? In this economy?',
+  'The council of pigeons denies your appeal.',
+  'That line is part of your permanent record now.',
+  'The undo button is on vacation. It sent a postcard.',
+  'You drew it. I framed it. It’s in a museum now.',
+  'We asked the judges. They’re still laughing.'
+]
+function nextQuip(){
+  const index=read('quipIndex',0)
+  save('quipIndex',(index+1)%redrawQuips.length)
+  return redrawQuips[index]??redrawQuips[0]
+}
+$('redraw').onclick=()=>commit(true)
 const splitButton=$('confirm')
-splitButton.onclick=commit
+splitButton.onclick=()=>commit()
 // Handle a completed finger tap directly. Avoid waiting for a synthesized
 // mouse click and suppress that click so it cannot hit the next button.
 let tapStart=null
@@ -1423,7 +1465,7 @@ function celebrate(){
     motion.onfinish=()=>piece.remove()
   }
 }
-function commit(){
+function commit(redraw=false){
   if(!pending||!playable()||drag||!$('retry').hidden)return
   const {part,halves}=pending
   cancel()
@@ -1457,14 +1499,19 @@ function commit(){
   $('feedback').hidden=$('next').hidden=false
   $('feedback').innerHTML=`${percentage(part)} / ${percentage(1000-part)} &nbsp; <span>+${points} pts</span>`
   $('next').firstElementChild.textContent=round===4?'See results':'Next item'
-  $('next').style.setProperty('--reveal',revealMs+'ms')
-  advanceTimer=setTimeout(advance,revealMs)
-  $('live').textContent=$('feedback').textContent
+  const duration=redraw?3500:revealMs
+  if(redraw){
+    $('quipText').textContent=nextQuip()
+    $('quip').hidden=false
+  }
+  $('next').style.setProperty('--reveal',duration+'ms')
+  advanceTimer=setTimeout(advance,duration)
+  $('live').textContent=(redraw?$('quipText').textContent+' Original cut scored. ':'')+$('feedback').textContent
   hud()
   tone(340)
   tone(points>=95?830:560,.25,.075)
   if(points>=95) celebrate()
-  if(points>=99) {tone(1050,.26,.16);toast(points===100?'Perfect split!':'Nearly perfect!')}
+  if(points>=99) {tone(1050,.26,.16);if(!redraw)toast(points===100?'Perfect split!':'Nearly perfect!')}
 }
 function point(e){
   return new DOMPoint(e.clientX,e.clientY).matrixTransform($('art').getScreenCTM().inverse())
